@@ -25,7 +25,7 @@ window.UU_CONFIG = {
   // Login page: Dean / VC / HR pick their name from a list and type only the password.
   // Put their login emails here (leave '' to hide). Employees & HODs log in with their ID.
   logins: {
-    dean: '',
+    dean: 'chetan@uniteduniversity.edu.in',
     vc: '',
     hr: '',
   },
