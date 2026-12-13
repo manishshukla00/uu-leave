@@ -162,6 +162,18 @@ export async function getDoc(reference) {
 }
 
 export async function setDoc(reference, data) {
+  // DEMO MODE (Dean only): "Start demo" saves a copy of ALL data,
+  // "Stop demo" puts that copy back, so the data is exactly as before the demo.
+  if (reference.col === 'settings' && reference.id === 'main') {
+    const current = await getDoc(reference)
+    const wasOn = !!(current.exists() && current.data().trialMode)
+    if (!wasOn && data.trialMode) dbFail(await reference.store.client.rpc('demo_start'))
+    if (wasOn && !data.trialMode) {
+      dbFail(await reference.store.client.rpc('demo_stop'))
+      setTimeout(function () { location.reload() }, 1500)
+      return
+    }
+  }
   dbFail(await reference.store.client.from('docs').upsert({ col: reference.col, id: reference.id, data: data }))
 }
 

@@ -18,3 +18,21 @@ window.UU_CONFIG = {
     hr: '',
   },
 }
+
+// DEMO MODE (only the Dean sees it): Start demo -> try anything; Stop demo -> all data goes
+// back exactly to how it was before the demo (done by fb-supabase.js + the database).
+// The old "Reset to original data" buttons are hidden, and the button names are made clear.
+document.addEventListener('DOMContentLoaded', function () {
+  function tidy() {
+    document.querySelectorAll('button, a').forEach(function (el) {
+      var t = el.textContent
+      if (/Reset to original/i.test(t)) el.style.display = 'none'
+      if (/Stop demo \(keep data\)/.test(t)) el.textContent = '■ Stop demo (data goes back to before the demo)'
+      if (/reset to original data \/ stop demo/.test(t)) el.textContent = 'stop demo (Settings)'
+    })
+    document.querySelectorAll('p').forEach(function (p) {
+      if (/^Original data = /.test(p.textContent)) p.textContent = 'Start demo: a copy of all data is saved. Stop demo: every change made during the demo is removed and the data is exactly as before.'
+    })
+  }
+  new MutationObserver(tidy).observe(document.body, { childList: true, subtree: true })
+})
