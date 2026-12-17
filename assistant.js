@@ -120,12 +120,111 @@ const ADMIN_HELP = [
   [/add employee|naya employee|new employee|जोड़/, '<b>नया employee:</b> 👥 Employees → Add, फिर 🔑 Passwords से login/password बनाएँ।'],
 ]
 
+// ---------- knowledge base (app + rules), searched by keyword score ----------
+// k: keywords (Hinglish/Hindi/English). Multi-word phrase = 2 points, word = 1.
+const KB = [
+ {k:['app kya hai','about app','is app','ye app','uu leave','overview','features','kya kya hai'],a:'<b>UU Leave</b> — United University, Prayagraj का online Leave Management System। इसमें: leave apply/approve, balance auto-calculate, attendance (biometric import), late/short leave tracking, holidays/calendar, timetables, reports, leave forms print, notifications और audit log।'},
+ {k:['login','sign in','log in','id kya','login id','लॉगिन'],a:'<b>Login:</b> Dean और VC dropdown से चुनकर सिर्फ़ password डालें। बाकी सभी (HR सहित) अपनी Login ID (ज़्यादातर mobile number) + password डालें। पहली login पर password बदलना ज़रूरी है।'},
+ {k:['menu','sidebar','options','पेज','pages','screen'],a:'<b>Menu:</b> 🏠 Dashboard, 📝 Apply Leave, 📄 My Leaves, 🔔 Notifications, 📅 Calendar, ⏱️ My Attendance, 👤 My Profile (सबके लिए)। ✅ Approvals (HOD/Dean/VC), 📊 Reports (approvers/HR), 📚 Time Tables। सिर्फ़ Dean: 👥 Employees, 🔑 Passwords, 🕘 Attendance Entry, 🏛️ Load University Data, 📥 Import Data, 🎓 Academic Calendar (edit), ⚙️ Rules & Settings, 🧾 Audit Log।'},
+ {k:['dashboard','home','डैशबोर्ड'],a:'<b>🏠 Dashboard:</b> employee को अपना balance, हाल की leaves, attendance summary। Dean को पूरी university: आज छुट्टी पर कौन, pending approvals, department cards, late/absent alerts।'},
+ {k:['admin','dean ka role','dean kya','admin role','admin ka kaam','full authority','authority'],a:'<b>Admin = Dean (Dr. Chetan Vyas)</b> — पूरी authority:<br>• 👥 Employees: जोड़ना/बदलना/inactive करना, role व HOD set करना<br>• 🔑 Passwords: login ID/password बनाना या reset<br>• 🕘 Attendance Entry व 📥 Import Data (Excel)<br>• ✅ Leave final approve/reject/override<br>• ⚙️ Rules & Settings: quotas, timing, teaching periods, demo mode<br>• 🎓 Academic Calendar/holidays edit<br>• 📊 Reports, 🧾 Audit Log, form print'},
+ {k:['vc','vice chancellor','कुलपति'],a:'<b>VC (Dr. Anand Mohan Agarwal):</b> सभी leaves/reports देख सकते हैं; जो leave chain में VC तक जाती है उसे approve/reject करते हैं (जैसे लंबी leave, HOD/Dean की अपनी leave)।'},
+ {k:['hr','human resource','एचआर'],a:'<b>HR (Mr. Mohd Asif Aziz):</b> सभी employees का data, attendance और 📊 Reports देखना; extra leave credit का record। Approve का अधिकार नहीं (जब तक chain में न हो)।'},
+ {k:['hod','head of department','विभागाध्यक्ष'],a:'<b>HOD:</b> अपने department के employees की leave पहले approve/reject करते हैं (✅ Approvals), उनका data व timetable देखते हैं।'},
+ {k:['flow','chain','process','kaise jati','approval kaise','kram','क्रम','प्रक्रिया'],a:'<b>Leave flow:</b> Employee apply → <b>HOD</b> approve → <b>Dean</b> final approve → (ज़रूरत हो तो) <b>VC</b>। HOD की अपनी leave सीधे Dean/VC को जाती है। हर step पर notification आता है; status 📄 My Leaves में।'},
+ {r:'P',k:['approve kaise','reject','approvals','स्वीकृत','मंज़ूर','approve kare'],a:'<b>Approve/Reject:</b> ✅ Approvals खोलें → leave पर click → balance व attendance देखें → Approve या Reject (remark लिखें)। Dean किसी भी step पर override कर सकते हैं।'},
+ {k:['apply','leave kaise le','apply kaise','आवेदन','chhutti kaise','new leave'],a:'<b>Leave apply:</b> 📝 Apply Leave → type चुनें → dates (CL में half-day option) → reason → Submit। App balance व नियम खुद check करता है; गलती हो तो वहीं error दिखता है।'},
+ {k:['cancel','withdraw','wapas','रद्द'],a:'<b>Cancel:</b> 📄 My Leaves → pending leave → Cancel। Approved leave बदलवाने के लिए Dean office से बात करें।'},
+ {k:['back date','backdated','pichhli date','पिछली तारीख','baad me apply'],a:'<b>Back-dated leave नहीं:</b> उसी दिन या पहले apply करें। सिर्फ़ Emergency/Medical leave लौटने के 7 दिन के अंदर बाद में apply हो सकती है। Same-day leave "unplanned" flag के साथ जाती है।'},
+ {k:['sandwich','prefix','suffix','sunday','रविवार','holiday beech'],a:'<b>Sunday/holiday नियम:</b> Sunday या holiday leave के पहले (prefix) या बाद (suffix) नहीं हो सकता — सिर्फ़ बीच में आ सकता है। CL में बीच के Sunday/holiday गिने नहीं जाते।'},
+ {k:['half day','आधा दिन','half cl','1/2'],a:'<b>Half day:</b> सिर्फ़ CL में (½ CL)। Sunday/holiday पर half day नहीं।'},
+ {k:['cl','casual leave','आकस्मिक','cl kitni'],a:'<b>CL (Casual Leave):</b> 8/साल; teaching period में महीने में 1। नए employee को हर पूरा महीना 1 (max 8)। Hostel/Gate staff: 3/महीना, 30/साल। बीच के Sunday/holiday नहीं गिने जाते।'},
+ {k:['el','earned leave','अर्जित'],a:'<b>EL (Earned Leave):</b> 12/साल, max 36 तक जमा; एक बार में कम से कम 3 दिन। पहले साल में महीनों के हिसाब से।'},
+ {k:['vacation','vl','winter','summer','अवकाश','छुट्टियाँ गर्मी'],a:'<b>Vacation (teaching):</b> 25 दिन/साल — Winter + Summer Vacation इसी 25 में से। नए joining पर महीनों के अनुपात में।'},
+ {k:['pl','privilege'],a:'<b>PL (Privilege Leave):</b> एक बार में max 15 दिन।'},
+ {k:['study leave','study','अध्ययन'],a:'<b>Study Leave:</b> 7 दिन/साल, सिर्फ़ 3+ साल की सेवा के बाद।'},
+ {k:['special leave','special','विशेष'],a:'<b>Special Leave:</b> 10 दिन/साल।'},
+ {k:['maternity','मातृत्व','pregnancy'],a:'<b>Maternity:</b> 30 दिन paid + 30 दिन LWP; 12 महीने सेवा के बाद; पूरी नौकरी में max 2 बार।'},
+ {k:['comp off','compoff','co claim','compensatory','holiday par kaam','co'],a:'<b>Comp-Off:</b> Sunday/holiday पर काम किया तो 📝 Apply Leave में "Comp-Off Claim" डालें। Approve होने पर 1 CO मिलता है, जो <b>90 दिन</b> में लेना है (पुराना पहले खर्च होता है)। CO पहले से ~2 दिन advance में apply करें।'},
+ {k:['od','on duty','official duty','osd','duty par'],a:'<b>OD/OSD:</b> university के काम से बाहर (exam duty, seminar आदि)। Leave balance से नहीं कटता; apply करके approve करवाएँ।'},
+ {k:['emergency','medical','बीमार','आपात'],a:'<b>Emergency / Medical:</b> कोई fixed quota नहीं, सिर्फ़ गिनती होती है। लौटने के 7 दिन के अंदर apply कर सकते हैं।'},
+ {k:['out of station','oos','station','शहर से बाहर'],a:'<b>Out of Station:</b> शहर/station छोड़ने की permission — leave balance से नहीं कटता; form apply करके approve करवाएँ।'},
+ {k:['lwp','without pay','eol','extra ordinary','बिना वेतन'],a:'<b>LWP / EOL:</b> balance खत्म होने पर बची leave LWP (बिना वेतन) में जाती है। EOL = Extra Ordinary Leave, Dean/VC की मंज़ूरी से।'},
+ {k:['leave types','kitne prakar','types of leave','कितने प्रकार','sabhi leave'],a:'<b>Leave types:</b> CL, Short Leave, EL, Vacation (Winter/Summer), PL, Study, Special, Maternity, Comp-Off (+ Claim), OD/OSD, Emergency, Medical, Out of Station, EOL, LWP। किसी का नाम लिखकर पूछें, जैसे "EL rule"।'},
+ {k:['timing','time','samay','office time','समय','kab aana'],a:'<b>Timing (Ordinance 2026):</b> 8:30 तक on time; 8:30–8:45 late; 8:45–9:30 short leave; 9:30 के बाद ½ CL। जाना: 4:30 के बाद; 3:30–4:30 short leave; 3:30 से पहले ½ CL। Biometric punch ज़रूरी।'},
+ {k:['late','der','देर','late aana','late kitni'],a:'<b>Late:</b> 8:30–8:45 के बीच आना late है। महीने में 3 late पर alert; app में Dean late list देख सकते हैं। 8:45 के बाद short leave, 9:30 के बाद ½ CL।'},
+ {k:['short leave','sl','अल्प'],a:'<b>Short Leave:</b> महीने में 1 घंटे की 2 बार या 2 घंटे की 1 बार। उससे ज़्यादा पर ½ CL कटती है। 0 दिन गिनी जाती है।'},
+ {k:['absent','अनुपस्थित','gayab','strike'],a:'<b>Absent:</b> बिना leave अनुपस्थिति attendance में absent दिखती है; लगातार 10 दिन absent पर alert/strike।'},
+ {k:['teaching period','semester','सेमेस्टर'],a:'<b>Teaching period:</b> Dean ⚙️ Rules & Settings में semester की dates डालते हैं। इस दौरान CL महीने में 1 ही।'},
+ {k:['application time','advance','pehle','1 din pehle','कितने दिन पहले'],a:'<b>Advance:</b> application VC तक कम से कम 1 दिन पहले पहुँचे (Ordinance)। Emergency/Medical को छोड़कर back-date नहीं।'},
+ {k:['balance kaise','calculate','ganana','गणना','kaise banta'],a:'<b>Balance calculation:</b> entitled (quota/joining के हिसाब से) − approved − pending + HR credits। Dean ⚙️ Settings में quota बदलें तो सबका balance खुद update।'},
+ {k:['attendance kaise','biometric','punch','attendance import','उपस्थिति'],a:'<b>Attendance:</b> biometric data Dean 📥 Import Data (Excel) या 🕘 Attendance Entry से डालते हैं। हर कोई ⏱️ My Attendance में अपनी देख सकता है।'},
+ {r:'A',k:['import','excel','upload','data dalna','load data'],a:'<b>Import (Dean):</b> 📥 Import Data → Employees / Attendance / Leaves चुनें → Excel file → preview → Import। 🏛️ Load University Data से पूरा university data एक साथ।'},
+ {r:'A',k:['add employee','new employee','naya employee','employee jode','जोड़ें'],a:'<b>नया employee (Dean):</b> 👥 Employees → Add → नाम, designation, department, category, role, mobile, joining date → Save। फिर 🔑 Passwords से login बनाएँ।'},
+ {r:'A',k:['remove employee','inactive','delete employee','हटाना','resign'],a:'<b>Employee हटाना:</b> 👥 Employees → employee खोलें → Active बंद करें (data सुरक्षित रहता है, login बंद)।'},
+ {r:'A',k:['role kaise','role change','hod banana','role बदल'],a:'<b>Role बदलना (Dean):</b> 👥 Employees → employee → Role (employee/HOD/HR/…) व department चुनें → Save।'},
+ {r:'A',k:['passwords','reset password','password reset','login banaye'],a:'<b>🔑 Passwords (Dean):</b> किसी का login ID देखना, नया password set/reset करना। User पहली login पर खुद बदलेगा।'},
+ {k:['password badle','change password','password','पासवर्ड'],a:'<b>Password बदलें:</b> 👤 My Profile → Change password। भूल गए तो Dean office से reset करवाएँ।'},
+ {r:'A',k:['settings','rules settings','quota badle','नियम बदल'],a:'<b>⚙️ Rules & Settings (Dean):</b> सभी quotas (CL, EL, Vacation…), timing, short leave limits, teaching periods, demo mode। Save करते ही सब पर लागू।'},
+ {r:'A',k:['demo','demo mode','trial'],a:'<b>Demo mode (Dean):</b> ⚙️ Rules & Settings → ▶ Start demo mode। Demo में बदलाव होंगे; ■ Stop दबाते ही data बिल्कुल पहले जैसा।'},
+ {k:['holiday','calendar','academic calendar','त्योहार','कैलेंडर'],a:'<b>📅 Calendar:</b> holidays व academic calendar सब देख सकते हैं। Dean 🎓 Academic Calendar (edit) से जोड़ते/बदलते हैं। Exam जैसे entries छुट्टी नहीं गिने जाते।'},
+ {k:['timetable','time table','टाइम टेबल'],a:'<b>📚 Time Table:</b> faculty अपना, HOD/Dean सबका timetable देख सकते हैं।'},
+ {r:'V',k:['report','reports','रिपोर्ट'],a:'<b>📊 Reports:</b> department/employee-wise leave, balance, attendance, late reports — print/Excel। Approvers और HR के लिए।'},
+ {k:['print','form','pdf','प्रिंट'],a:'<b>Form print:</b> 📄 My Leaves → leave → Print। Teaching / NTS / Hostel / Short Leave / CO / Out of Station forms बने हैं।'},
+ {k:['notification','alert','सूचना'],a:'<b>🔔 Notifications:</b> leave apply/approve/reject होने पर आता है; menu में unread count।'},
+ {r:'A',k:['audit','log','history','record kisne'],a:'<b>🧾 Audit Log (Dean):</b> किसने कब क्या बदला (approve, edit, import, settings) — पूरा record।'},
+ {k:['profile','प्रोफाइल','details badle'],a:'<b>👤 My Profile:</b> अपनी details व password। नाम/department जैसी details Dean बदलते हैं।'},
+ {k:['mobile','phone','android','app download'],a:'<b>Mobile:</b> यह website है — phone browser में खोलें; Chrome menu → "Add to Home screen" से app की तरह चलेगा।'},
+ {k:['data safe','security','privacy','सुरक्षित','kaun dekh'],a:'<b>Security:</b> हर user सिर्फ़ अपने अधिकार का data देखता है (employee = अपना, HOD = department, Dean/VC/HR = सब)। Data Supabase (secure cloud) में।'},
+ {k:['ordinance','पूरा नियम','official rule'],a:'<b>Ordinance 2026:</b> सभी नियम इसी पर आधारित। पूरा पढ़ें: uniteduniversity.edu.in → Ordinances।'},
+]
+function kbScore(q) {
+  const words = q.split(/[^a-z0-9\u0900-\u097f\/]+/).filter(Boolean)
+  let best = null, bs = 0, second = []
+  for (const e of KB) {
+    let s = 0
+    for (const k of e.k) {
+      if (k.includes(' ')) { if (q.includes(k)) s += 2 }
+      else if (words.includes(k)) s += 1
+    }
+    if (s > bs) { if (best) second.unshift(best); best = e; bs = s } else if (s > 0) second.push(e)
+  }
+  return { best, score: bs, more: second.slice(0, 2) }
+}
+const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC', hr: 'HR', hod: 'HOD', employee: 'Employee' }
+function allowed(e) {
+  if (!e.r) return true
+  if (e.r === 'A') return isAdmin()
+  if (e.r === 'P') return isAdmin() || role === 'hod' || role === 'vc'
+  if (e.r === 'V') return seesOthers()
+  return true
+}
+const GUIDE = {
+  A: '<b>आपका role: Dean (Admin) — पूरी authority</b><br><b>रोज़ का काम:</b><br>1. 🏠 Dashboard: आज कौन छुट्टी पर, pending, late/absent alerts देखें<br>2. ✅ Approvals: leave खोलें → balance/attendance देखें → Approve/Reject (remark)<br>3. 🕘 Attendance Entry / 📥 Import Data: biometric Excel डालें<br><b>Setup/प्रबंधन:</b><br>4. 👥 Employees: add/edit, role, HOD, department, inactive<br>5. 🔑 Passwords: login ID/password बनाना/reset<br>6. ⚙️ Rules & Settings: quotas, timing, teaching periods, demo mode<br>7. 🎓 Academic Calendar: holidays जोड़ें<br>8. 📊 Reports + 🧾 Audit Log: रिपोर्ट/print और हर बदलाव का record<br>मुझसे पूछें: "aaj kaun chhutti par", "pending leaves", "late list", "&lt;नाम&gt; ka balance", "employees count"।',
+  vc: '<b>आपका role: VC</b><br>1. ✅ Approvals: जो leave chain में आप तक आए → Approve/Reject<br>2. 📊 Reports: सभी departments की leave/attendance<br>3. 📅 Calendar, 🔔 Notifications<br>4. अपनी leave: 📝 Apply Leave<br>मुझसे पूछें: "aaj kaun chhutti par", "pending leaves", "&lt;नाम&gt; ka balance"।',
+  hr: '<b>आपका role: HR</b><br>1. 📊 Reports: सभी employees की leave, balance, attendance, late — print/Excel<br>2. मुझसे किसी employee का data पूछें: "&lt;नाम&gt; ka balance", "late list"<br>3. अपनी leave: 📝 Apply Leave → 📄 My Leaves<br>Employee/password/settings बदलना Dean करते हैं।',
+  hod: '<b>आपका role: HOD</b><br>1. ✅ Approvals: department की leave पहले आप approve/reject करें (फिर Dean तक जाती है)<br>2. 📊 Reports व 📚 Time Tables: अपने department के<br>3. मुझसे department के किसी व्यक्ति का data पूछें<br>4. अपनी leave: 📝 Apply Leave (सीधे Dean/VC को जाती है)',
+  E: '<b>आपका role: Employee</b><br>1. 📝 Apply Leave: type → dates → reason → Submit<br>2. 📄 My Leaves: status देखें, pending cancel करें, approved form print करें<br>3. ⏱️ My Attendance: late/short leave/absent<br>4. 📅 Calendar: holidays<br>5. 👤 My Profile: password बदलें<br>Flow: आप → HOD → Dean। मुझसे पूछें: "mera balance", "meri attendance", "CL rule", "late rule", "comp off kaise"।',
+}
+function guide() { return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E }
+function kbAnswer(r) {
+  let out = r.best.a
+  if (!allowed(r.best)) out = '⚠️ आपके role (' + (ROLE_NAME[role] || 'Employee') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out
+  r.more = r.more.filter(allowed)
+  if (r.more.length) out += '<br><br><small>यह भी: ' + r.more.map((e) => esc(e.k[0])).join(' · ') + '</small>'
+  return out
+}
+
 // ---------- answer ----------
 async function answer(raw) {
   const q = raw.toLowerCase().trim()
   if (/(kisne|kis ne|who|किसने).*(bana|develop|made|create|बनाया)|developer|developed by|banaya kisne/.test(q)) return 'ये app <b>United University, Prayagraj</b> ने develop किया है।'
+  if (/(mera role|meri authority|main kya kar|mai kya kar|मैं क्या कर|मेरा role|guide|kaise chalaye|app kaise chala|poora process|full process|मेरे अधिकार|my role|what can i)/.test(q)) return guide()
+  if (/(admin|dean|vc|hr|hod|employee|role|कौन क्या)[\s\S]*(kya kya|kya kar|kar sakt|what can|can do|power|adhikar|अधिकार|काम|कर सकत)/.test(q)) return '<b>कौन क्या कर सकता है:</b><br>• <b>Dean (Admin):</b> पूरा data देखना; employees जोड़ना/बदलना; passwords व login IDs; attendance/data import; Rules &amp; Settings; holidays/calendar; leave final approve/reject; reports व print; demo mode start/stop।<br>• <b>VC:</b> सभी leaves व reports देखना, ज़रूरी leaves approve करना।<br>• <b>HR:</b> सभी employees का data, attendance व reports देखना।<br>• <b>HOD:</b> अपने department की leaves approve/reject व उनका data देखना।<br>• <b>Employee:</b> leave apply/cancel, अपना balance, attendance, profile, password बदलना, form print।<br><br>अपने role की पूरी guide: <b>"mera role"</b> लिखें।'
   if (!q || /^(hi|hello|hii|namaste|नमस्ते|help|madad|मदद)\b/.test(q)) return intro()
 
+  const K = kbScore(q)
+  if ((K.score >= 2 || (K.score >= 1 && /(kaise|kya hai|kya hota|rule|niyam|नियम|कैसे|क्या है|how|what|kab|milti|milta|role|kaam|matlab|meaning)/.test(q))) && !/\b(mera|meri|my|mujhe|aaj|today|pending|list)\b/.test(q)) return kbAnswer(K)
   const emps = await list('employees')
   const other = findPerson(q, emps.filter((e) => e.id !== me.id))
   const aboutMe = /\b(my|mera|meri|mere|mujhe|main)\b|मेरा|मेरी|मेरे/.test(q)
@@ -174,6 +273,7 @@ async function answer(raw) {
   }
   if (/(my|meri|mera|मेरी).*(leave|application|chhutti)|status/.test(q)) return '<b>आपकी हाल की leaves:</b><br>' + (await recentLeaves(me.id, 8))
   if (/profile|detail|kaun hu|who am i/.test(q)) return personCard(me, q)
+  if (K.score >= 1) return kbAnswer(K)
   for (const [re, text] of HELP) if (re.test(q)) return text
   return 'ये सवाल मैं समझ नहीं पाया। ऐसे पूछें:<br>' + examples()
 }
@@ -181,6 +281,7 @@ function examples() {
   const a = ['• meri leave balance', '• meri attendance november', '• meri leaves ka status', '• leave kaise apply kare', '• password kaise badle', '• short leave rules']
   if (seesOthers()) a.push('• aaj leave par kaun hai', '• pending leaves', '• november me sabse zyada late kaun', '• kitne employees hai', '• [नाम] की details (जैसे: Rahul Vyas)')
   if (isAdmin()) a.push('• demo mode kaise chalaye')
+  a.push('• admin kya kya kar sakta hai'); a.unshift('• mera role / app kaise chalaye')
   return a.join('<br>')
 }
 function intro() {
@@ -209,7 +310,7 @@ function ui() {
     i.value = ''
     add('uuai-q', esc(text))
     const wait = add('uuai-a', '…')
-    try { wait.innerHTML = await answer(text) } catch (e) { wait.textContent = 'Error: ' + e.message }
+    try { const ans = await answer(text); wait.innerHTML = (me && me.name ? '<b>' + esc(me.name) + ' जी,</b> ' : '') + ans } catch (e) { wait.textContent = 'Error: ' + e.message }
   }
   return b
 }
