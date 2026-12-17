@@ -36,3 +36,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   new MutationObserver(tidy).observe(document.body, { childList: true, subtree: true })
 })
+
+// UU Leave Assistant (chat button, bottom-right): see assistant.js
+;(function () { var s = document.createElement('script'); s.type = 'module'; s.src = './assistant.js'; document.body.appendChild(s) })()
