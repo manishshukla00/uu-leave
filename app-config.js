@@ -39,3 +39,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // UU Leave Assistant (chat button, bottom-right): see assistant.js
 ;(function () { var s = document.createElement('script'); s.type = 'module'; s.src = './assistant.js'; document.body.appendChild(s) })()
+
+// Login page: keep ID/password boxes blank (stop browser autofill of saved name/email)
+;(function () {
+  var setV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+  function inputs() {
+    var sel = document.querySelector('form select')
+    if (!sel || !/Employee \/ HOD/.test(sel.textContent)) return [] // not the login page
+    return [].slice.call(document.querySelectorAll('form input'))
+  }
+  function wipe() {
+    inputs().forEach(function (i) {
+      if (i.value && !i.dataset.typed) { setV.call(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })) }
+    })
+  }
+  function prep() {
+    var fresh = false
+    inputs().forEach(function (i) {
+      if (i.dataset.uuClean) return
+      fresh = true
+      i.dataset.uuClean = '1'
+      i.setAttribute('autocomplete', i.type === 'password' ? 'new-password' : 'off')
+      i.setAttribute('name', 'f' + Math.random().toString(36).slice(2))
+      i.removeAttribute('placeholder')
+      ;['keydown', 'paste'].forEach(function (ev) { i.addEventListener(ev, function () { i.dataset.typed = '1' }) })
+    })
+    if (fresh) [0, 300, 1200, 2500].forEach(function (t) { setTimeout(wipe, t) })
+  }
+  new MutationObserver(prep).observe(document.documentElement, { childList: true, subtree: true })
+  if (document.readyState !== 'loading') prep(); else document.addEventListener('DOMContentLoaded', prep)
+})()
