@@ -12,11 +12,11 @@
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="UU Leave" />
-    <meta name="description" content="United University Prayagraj — Employee Leave Management System" />
+    <meta name="description" content="United University Prayagraj — Faculty & Staff Leave Management System" />
     <meta name="robots" content="noindex, nofollow" />
     <title>UU Leave Management</title>
     <script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom":"https://esm.sh/*react-dom@18.3.1","react-dom/client":"https://esm.sh/*react-dom@18.3.1/client","scheduler":"https://esm.sh/scheduler@0.23.2","react-router":"https://esm.sh/*react-router@6.28.0","react-router-dom":"https://esm.sh/*react-router-dom@6.28.0","@remix-run/router":"https://esm.sh/@remix-run/router@1.21.0","firebase/app":"./fb-supabase.js","firebase/auth":"./fb-supabase.js","firebase/firestore/lite":"./fb-supabase.js","@supabase/supabase-js":"https://esm.sh/@supabase/supabase-js@2.120.0","pdfjs-dist":"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"}}</script>
-    <script type="module" crossorigin src="./index-DO7FaLpw.js"></script>
+    <script type="module" crossorigin src="./index-BTbc4mGM.js"></script>
     <link rel="modulepreload" crossorigin href="./config-kGcjEufm.js">
     <link rel="modulepreload" crossorigin href="./rules.js">
     <link rel="modulepreload" crossorigin href="./store-DmAVuv1n.js">
@@ -24,10 +24,30 @@
     <link rel="modulepreload" crossorigin href="./timetable-Ba8P1EQ6.js">
     <link rel="modulepreload" crossorigin href="./ui-DvNmjSpU.js">
     <link rel="modulepreload" crossorigin href="./Adjust-oF0CPk7k.js">
-    <link rel="stylesheet" crossorigin href="./index-LIS3ZjtY.css">
+    <link rel="stylesheet" crossorigin href="./index-CEDW155l.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Splash: shown at once while the app files download (React replaces it) -->
+      <style>
+        .uu-splash{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#4338ca,#1e1b4b 70%);font-family:system-ui,sans-serif;color:#e0e7ff}
+        .uu-splash .box{text-align:center}
+        .uu-splash .logo{width:84px;height:84px;margin:auto;border-radius:24px;display:grid;place-items:center;font:800 30px system-ui;color:#1e1b4b;background:#fff;box-shadow:0 0 0 0 rgba(165,180,252,.7);animation:uupulse 1.8s infinite}
+        .uu-splash .ring{width:46px;height:46px;margin:26px auto 14px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#a5b4fc;animation:uuspin .9s linear infinite}
+        .uu-splash .bar{width:180px;height:4px;margin:12px auto 0;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+        .uu-splash .bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#818cf8,#38bdf8);animation:uubar 1.2s ease-in-out infinite}
+        @keyframes uuspin{to{transform:rotate(360deg)}}
+        @keyframes uupulse{70%{box-shadow:0 0 0 22px rgba(165,180,252,0)}100%{box-shadow:0 0 0 0 rgba(165,180,252,0)}}
+        @keyframes uubar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+      </style>
+      <div class="uu-splash"><div class="box">
+        <div class="logo">UU</div>
+        <div class="ring"></div>
+        <div style="font-weight:600">United University</div>
+        <div style="font-size:12px;opacity:.75">Leave Management System</div>
+        <div class="bar"><i></i></div>
+      </div></div>
+    </div>
     <!-- Editable settings (backend + Firebase). Loaded before the app. -->
     <script src="./app-config.js"></script>
   </body>

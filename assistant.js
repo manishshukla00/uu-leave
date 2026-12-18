@@ -7,6 +7,7 @@
 // ==========================================================
 import { createClient } from '@supabase/supabase-js'
 import * as RULES from './rules.js'
+import { RULES_KB, questionBank } from './assistant-kb.js' // leave rules (Ordinance 2026) + question bank
 // find the helpers inside rules.js by their name / shape (the build shortens export names)
 const pickFn = (name) => Object.values(RULES).find((v) => typeof v === 'function' && v.name === name)
 const pickObj = (test) => Object.values(RULES).find((v) => v && typeof v === 'object' && test(v))
@@ -128,7 +129,7 @@ const ADMIN_HELP = [
 
 // ---------- knowledge base (app + rules), searched by keyword score ----------
 // k: keywords (Hinglish/Hindi/English). Multi-word phrase = 2 points, word = 1.
-const KB = [
+const APP_KB = [
  {k:['app kya hai','about app','is app','ye app','uu leave','overview','features','kya kya hai'],a:'<b>UU Leave</b> — United University, Prayagraj का online Leave Management System। इसमें: leave apply/approve, balance auto-calculate, attendance (biometric import), late/short leave tracking, holidays/calendar, timetables, reports, leave forms print, notifications और audit log।'},
  {k:['login','sign in','log in','id kya','login id','लॉगिन'],a:'<b>Login:</b> Dean और VC dropdown से चुनकर सिर्फ़ password डालें। बाकी सभी (HR सहित) अपनी Login ID (ज़्यादातर mobile number) + password डालें। पहली login पर password बदलना ज़रूरी है।'},
  {k:['menu','sidebar','options','पेज','pages','screen'],a:'<b>Menu:</b> 🏠 Dashboard, 📝 Apply Leave, 📄 My Leaves, 🔔 Notifications, 📅 Calendar, ⏱️ My Attendance, 👤 My Profile (सबके लिए)। ✅ Approvals (HOD/Dean/VC), 📊 Reports (approvers/HR), 📚 Time Tables। सिर्फ़ Dean: 👥 Employees, 🔑 Passwords, 🕘 Attendance Entry, 🏛️ Load University Data, 📥 Import Data, 🎓 Academic Calendar (edit), ⚙️ Rules & Settings, 🧾 Audit Log।'},
@@ -141,28 +142,6 @@ const KB = [
  {r:'P',k:['approve kaise','reject','approvals','स्वीकृत','मंज़ूर','approve kare'],a:'<b>Approve/Reject:</b> ✅ Approvals खोलें → leave पर click → balance व attendance देखें → Approve या Reject (remark लिखें)। Dean किसी भी step पर override कर सकते हैं।'},
  {k:['apply','leave kaise le','apply kaise','आवेदन','chhutti kaise','new leave'],a:'<b>Leave apply:</b> 📝 Apply Leave → type चुनें → dates (CL में half-day option) → reason → Submit। App balance व नियम खुद check करता है; गलती हो तो वहीं error दिखता है।'},
  {k:['cancel','withdraw','wapas','रद्द'],a:'<b>Cancel:</b> 📄 My Leaves → pending leave → Cancel। Approved leave बदलवाने के लिए Dean office से बात करें।'},
- {k:['back date','backdated','pichhli date','पिछली तारीख','baad me apply'],a:'<b>Back-dated leave नहीं:</b> उसी दिन या पहले apply करें। सिर्फ़ Emergency/Medical leave लौटने के 7 दिन के अंदर बाद में apply हो सकती है। Same-day leave "unplanned" flag के साथ जाती है।'},
- {k:['sandwich','prefix','suffix','sunday','रविवार','holiday beech'],a:'<b>Sunday/holiday नियम:</b> Sunday या holiday leave के पहले (prefix) या बाद (suffix) नहीं हो सकता — सिर्फ़ बीच में आ सकता है। CL में बीच के Sunday/holiday गिने नहीं जाते।'},
- {k:['half day','आधा दिन','half cl','1/2'],a:'<b>Half day:</b> सिर्फ़ CL में (½ CL)। Sunday/holiday पर half day नहीं।'},
- {k:['cl','casual leave','आकस्मिक','cl kitni'],a:'<b>CL (Casual Leave):</b> 8/साल; teaching period में महीने में 1। नए employee को हर पूरा महीना 1 (max 8)। Hostel/Gate staff: 3/महीना, 30/साल। बीच के Sunday/holiday नहीं गिने जाते।'},
- {k:['el','earned leave','अर्जित','36'],a:'<b>EL (Earned Leave) — सिर्फ़ Staff (Non-Teaching):</b> नौकरी के <b>1 साल (12 महीने) पूरे होने के बाद ही</b> मिलती है — पहले साल में EL नहीं ले सकते (app apply नहीं होने देगा)। उसके बाद 12 दिन/साल, अधिकतम 36 दिन तक जमा; एक बार में कम से कम 3 दिन। Faculty को EL नहीं, उन्हें Vacation मिलता है।'},
- {k:['vacation','vl','winter','summer','अवकाश','छुट्टियाँ गर्मी'],a:'<b>Vacation (teaching):</b> 25 दिन/साल — Winter + Summer Vacation इसी 25 में से। नए joining पर महीनों के अनुपात में।'},
- {k:['pl','privilege'],a:'<b>PL (Privilege Leave):</b> एक बार में max 15 दिन।'},
- {k:['study leave','study','अध्ययन'],a:'<b>Study Leave:</b> 7 दिन/साल, सिर्फ़ 3+ साल की सेवा के बाद।'},
- {k:['special leave','special','विशेष'],a:'<b>Special Leave:</b> 10 दिन/साल।'},
- {k:['maternity','मातृत्व','pregnancy'],a:'<b>Maternity:</b> 30 दिन paid + 30 दिन LWP; 12 महीने सेवा के बाद; पूरी नौकरी में max 2 बार।'},
- {k:['comp off','compoff','co claim','compensatory','holiday par kaam','co'],a:'<b>Comp-Off:</b> Sunday/holiday पर काम किया तो 📝 Apply Leave में "Comp-Off Claim" डालें। Approve होने पर 1 CO मिलता है, जो <b>90 दिन</b> में लेना है (पुराना पहले खर्च होता है)। CO पहले से ~2 दिन advance में apply करें।'},
- {k:['od','on duty','official duty','osd','duty par'],a:'<b>OD/OSD:</b> university के काम से बाहर (exam duty, seminar आदि)। Leave balance से नहीं कटता; apply करके approve करवाएँ।'},
- {k:['emergency','medical','बीमार','आपात'],a:'<b>Emergency / Medical:</b> कोई fixed quota नहीं, सिर्फ़ गिनती होती है। लौटने के 7 दिन के अंदर apply कर सकते हैं।'},
- {k:['out of station','oos','station','शहर से बाहर'],a:'<b>Out of Station:</b> शहर/station छोड़ने की permission — leave balance से नहीं कटता; form apply करके approve करवाएँ।'},
- {k:['lwp','without pay','eol','extra ordinary','बिना वेतन'],a:'<b>LWP / EOL:</b> balance खत्म होने पर बची leave LWP (बिना वेतन) में जाती है। EOL = Extra Ordinary Leave, Dean/VC की मंज़ूरी से।'},
- {k:['leave types','kitne prakar','types of leave','कितने प्रकार','sabhi leave'],a:'<b>Leave types:</b> CL, Short Leave, EL, Vacation (Winter/Summer), PL, Study, Special, Maternity, Comp-Off (+ Claim), OD/OSD, Emergency, Medical, Out of Station, EOL, LWP। किसी का नाम लिखकर पूछें, जैसे "EL rule"।'},
- {k:['timing','time','samay','office time','समय','kab aana'],a:'<b>Timing (Ordinance 2026):</b> 8:30 तक on time; 8:30–8:45 late; 8:45–9:30 short leave; 9:30 के बाद ½ CL। जाना: 4:30 के बाद; 3:30–4:30 short leave; 3:30 से पहले ½ CL। Biometric punch ज़रूरी।'},
- {k:['late','der','देर','late aana','late kitni'],a:'<b>Late:</b> 8:30–8:45 के बीच आना late है। महीने में 3 late पर alert; app में Dean late list देख सकते हैं। 8:45 के बाद short leave, 9:30 के बाद ½ CL।'},
- {k:['short leave','sl','अल्प'],a:'<b>Short Leave:</b> महीने में 1 घंटे की 2 बार या 2 घंटे की 1 बार। उससे ज़्यादा पर ½ CL कटती है। 0 दिन गिनी जाती है।'},
- {k:['absent','अनुपस्थित','gayab','strike'],a:'<b>Absent:</b> बिना leave अनुपस्थिति attendance में absent दिखती है; लगातार 10 दिन absent पर alert/strike।'},
- {k:['teaching period','semester','सेमेस्टर'],a:'<b>Teaching period:</b> Dean ⚙️ Rules & Settings में semester की dates डालते हैं। इस दौरान CL महीने में 1 ही।'},
- {k:['application time','advance','pehle','1 din pehle','कितने दिन पहले'],a:'<b>Advance:</b> application VC तक कम से कम 1 दिन पहले पहुँचे (Ordinance)। Emergency/Medical को छोड़कर back-date नहीं।'},
  {k:['balance kaise','calculate','ganana','गणना','kaise banta'],a:'<b>Balance calculation:</b> entitled (quota/joining के हिसाब से) − approved − pending + HR credits। Dean ⚙️ Settings में quota बदलें तो सबका balance खुद update।'},
  {k:['attendance kaise','biometric','punch','attendance import','उपस्थिति'],a:'<b>Attendance:</b> biometric data Dean 📥 Import Data (Excel) या 🕘 Attendance Entry से डालते हैं। हर कोई ⏱️ My Attendance में अपनी देख सकता है।'},
  {r:'A',k:['import','excel','upload','data dalna','load data'],a:'<b>Import (Dean):</b> 📥 Import Data → Employees / Attendance / Leaves चुनें → Excel file → preview → Import। 🏛️ Load University Data से पूरा university data एक साथ।'},
@@ -182,20 +161,69 @@ const KB = [
  {k:['profile','प्रोफाइल','details badle'],a:'<b>👤 My Profile:</b> अपनी details व password। नाम/department जैसी details Dean बदलते हैं।'},
  {k:['mobile','phone','android','app download'],a:'<b>Mobile:</b> यह website है — phone browser में खोलें; Chrome menu → "Add to Home screen" से app की तरह चलेगा।'},
  {k:['data safe','security','privacy','सुरक्षित','kaun dekh'],a:'<b>Security:</b> हर user सिर्फ़ अपने अधिकार का data देखता है (employee = अपना, HOD = department, Dean/VC/HR = सब)। Data Supabase (secure cloud) में।'},
- {k:['ordinance','पूरा नियम','official rule'],a:'<b>Ordinance 2026:</b> सभी नियम इसी पर आधारित। पूरा पढ़ें: uniteduniversity.edu.in → Ordinances।'},
 ]
+
+// app-usage topics get an id / name so they also make sample questions
+for (const e of APP_KB) { e.id = e.k[0]; e.n = [e.k[0]]; e.q = e.q || [] }
+const KB = APP_KB.concat(RULES_KB)
+const BANK = questionBank(KB) // ~1000 sample questions for suggestions + matching
+
+// ---------- whose rules? ----------
+// Normal faculty / staff see only the rules of their own category.
+// Authorities (Dean, Admin, VC, HR, HOD) can read every rule.
+function myCat() { return me.category === 'faculty' ? 'F' : me.category === 'hostel' ? 'H' : 'S' }
+const CAT_NAME = { F: 'Faculty', S: 'Staff (Non-Teaching)', H: 'Hostel / Gate Staff' }
+function authority() { return ['dean', 'admin', 'vc', 'hr', 'hod'].includes(role) }
+function applicable(e) { return !e.for || authority() || e.for.includes(myCat()) }
+function typesAnswer() {
+  const L = {
+    F: 'CL (8/साल), Short Leave, Vacation (25 दिन, slots), PL, Special (10), Study (7, 3+ साल), Maternity (महिला), Comp-Off, Duty Leave (OD), EOL',
+    S: 'CL (8/साल), Short Leave, EL (12/साल, 1 साल बाद, 36 तक जमा), Comp-Off, Duty Leave (OD), EOL',
+    H: 'CL (3/महीना, 30/साल), Short Leave, Comp-Off, Duty Leave (OD), EOL',
+  }
+  if (authority()) return '<b>Leave types (category अनुसार):</b><br>• <b>Faculty:</b> ' + L.F + '<br>• <b>Staff:</b> ' + L.S + '<br>• <b>Hostel/Gate:</b> ' + L.H
+  return '<b>आपकी category (' + CAT_NAME[myCat()] + ') की leaves:</b> ' + L[myCat()] + '। किसी का नाम लिखकर पूछें, जैसे "' + (myCat() === 'S' ? 'EL' : 'CL') + ' ka rule"।'
+}
+function words(t) { return t.toLowerCase().split(/[^a-z0-9\u0900-\u097f\/:.]+/).filter((w) => w.length > 1) }
+// Score = keyword hits + how close the question is to a sample question of the topic
 function kbScore(q) {
-  const words = q.split(/[^a-z0-9\u0900-\u097f\/]+/).filter(Boolean)
-  let best = null, bs = 0, second = []
+  const qw = words(q)
+  const score = {}
   for (const e of KB) {
     let s = 0
-    for (const k of e.k) {
-      if (k.includes(' ')) { if (q.includes(k)) s += 2 }
-      else if (words.includes(k)) s += 1
+    for (const k of e.k.concat(e.n || [])) {
+      if (k.includes(' ')) { if (q.includes(k.toLowerCase())) s += 2 }
+      else if (qw.includes(k.toLowerCase())) s += 1
     }
-    if (s > bs) { if (best) second.unshift(best); best = e; bs = s } else if (s > 0) second.push(e)
+    score[e.id] = s
   }
-  return { best, score: bs, more: second.slice(0, 2) }
+  for (const b of BANK) {
+    const bw = words(b.q)
+    const common = bw.filter((w) => qw.includes(w)).length
+    if (!common) continue
+    const sim = (2 * common) / (bw.length + qw.length) // 0..1
+    if (sim >= 0.5) score[b.id] = Math.max(score[b.id] || 0, score[b.id] + sim * 2)
+  }
+  const ranked = KB.filter((e) => score[e.id] > 0).sort((x, y) => score[y.id] - score[x.id])
+  return { best: ranked[0] || null, score: ranked[0] ? score[ranked[0].id] : 0, more: ranked.slice(1, 3) }
+}
+// Sample questions that match what the user is typing (filtered by role / category)
+function suggest(text, n) {
+  const tw = words(text)
+  if (!tw.length) return []
+  const byId = Object.fromEntries(KB.map((e) => [e.id, e]))
+  const out = []
+  for (const b of BANK) {
+    const e = byId[b.id]
+    if (!e || !applicable(e) || !allowed(e)) continue
+    const bl = b.q.toLowerCase()
+    if (tw.every((w) => bl.includes(w))) out.push(b.q)
+    if (out.length >= n) break
+  }
+  return out
+}
+function related(e, n) {
+  return BANK.filter((b) => b.id === e.id).slice(0, n).map((b) => b.q)
 }
 const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC', hr: 'HR', hod: 'HOD', employee: 'Faculty / Staff' }
 function allowed(e) {
@@ -214,10 +242,15 @@ const GUIDE = {
 }
 function guide() { return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E }
 function kbAnswer(r) {
+  if (r.best.id === 'types') return typesAnswer()
+  if (!applicable(r.best)) {
+    const forName = r.best.for.split('').map((c) => CAT_NAME[c]).join(' / ')
+    return 'ℹ️ यह नियम सिर्फ़ <b>' + forName + '</b> के लिए है — आपकी category (' + CAT_NAME[myCat()] + ') पर लागू नहीं होता।<br><br>' + typesAnswer()
+  }
   let out = r.best.a
   if (!allowed(r.best)) out = '⚠️ आपके role (' + (ROLE_NAME[role] || 'Faculty / Staff') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out
-  r.more = r.more.filter(allowed)
-  if (r.more.length) out += '<br><br><small>यह भी: ' + r.more.map((e) => esc(e.k[0])).join(' · ') + '</small>'
+  r.more = r.more.filter((e) => allowed(e) && applicable(e))
+  if (r.more.length) out += '<br><br><small>यह भी: ' + r.more.map((e) => esc((e.n || e.k)[0])).join(' · ') + '</small>'
   return out
 }
 
@@ -277,7 +310,7 @@ async function answer(raw) {
     const a = await attendanceOf(me.id, q)
     return '<b>आपकी attendance (' + esc(a.month) + '):</b><br>दिन: ' + a.days + ', Late: ' + a.late + ', Short leave: ' + a.sl + ', ½ CL: ' + a.half
   }
-  if (/(my|meri|mera|मेरी).*(leave|application|chhutti)|status/.test(q)) return '<b>आपकी हाल की leaves:</b><br>' + (await recentLeaves(me.id, 8))
+  if (/(my|meri|mera|मेरी).*(leave|application|chhutti)|status/.test(q) && !/category|kaun kaun|type|prakar|प्रकार/.test(q)) return '<b>आपकी हाल की leaves:</b><br>' + (await recentLeaves(me.id, 8))
   if (/profile|detail|kaun hu|who am i/.test(q)) return personCard(me, q)
   if (K.score >= 1) return kbAnswer(K)
   for (const [re, text] of HELP) if (re.test(q)) return text
@@ -298,25 +331,45 @@ function intro() {
 function ui() {
   const css = document.createElement('style')
   css.textContent = '#uuai-b{position:fixed;right:16px;bottom:16px;z-index:9999;width:56px;height:56px;border-radius:50%;border:0;background:#4f46e5;color:#fff;font-size:26px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}#uuai-p{position:fixed;right:16px;bottom:84px;z-index:9999;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 110px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;font:14px/1.45 system-ui,sans-serif}#uuai-p.o{display:flex}#uuai-h{background:#1e1b4b;color:#fff;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between}#uuai-m{flex:1;overflow:auto;padding:12px;background:#f1f5f9}.uuai-q,.uuai-a{max-width:88%;padding:8px 11px;border-radius:12px;margin:6px 0;word-wrap:break-word}.uuai-q{background:#4f46e5;color:#fff;margin-left:auto}.uuai-a{background:#fff;border:1px solid #e2e8f0}#uuai-f{display:flex;gap:6px;padding:8px;border-top:1px solid #e2e8f0}#uuai-i{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}#uuai-s{border:0;background:#4f46e5;color:#fff;border-radius:10px;padding:0 14px;font-size:16px}'
+  css.textContent += '#uuai-s{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px;max-height:84px;overflow:auto}.uuai-c{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}.uuai-c:hover{background:#e0e7ff}'
   document.head.appendChild(css)
   const b = document.createElement('button')
   b.id = 'uuai-b'; b.title = 'UU Leave Assistant'; b.textContent = '💬'
   const p = document.createElement('div')
   p.id = 'uuai-p'
-  p.innerHTML = '<div id="uuai-h"><span>🤖 UU Leave Assistant</span><span style="cursor:pointer" id="uuai-x">✕</span></div><div id="uuai-m"></div><form id="uuai-f"><input id="uuai-i" placeholder="सवाल लिखें…" autocomplete="off"><button id="uuai-s">➤</button></form>'
+  p.innerHTML = '<div id="uuai-h"><span>🤖 UU Leave Assistant</span><span style="cursor:pointer" id="uuai-x">✕</span></div><div id="uuai-m"></div><div id="uuai-s"></div><form id="uuai-f"><input id="uuai-i" placeholder="सवाल लिखें…" autocomplete="off"><button id="uuai-s">➤</button></form>'
   document.body.append(b, p)
   const m = p.querySelector('#uuai-m')
   const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; m.appendChild(d); m.scrollTop = m.scrollHeight; return d }
   let started = false
   b.onclick = () => { p.classList.toggle('o'); if (!started) { started = true; add('uuai-a', intro()) } }
   p.querySelector('#uuai-x').onclick = () => p.classList.remove('o')
+  // ----- suggestions: questions that match what the user types -----
+  const box = p.querySelector('#uuai-s')
+  const input = p.querySelector('#uuai-i')
+  function chips(list) {
+    box.innerHTML = list.map((t) => '<button type="button" class="uuai-c">' + esc(t) + '</button>').join('')
+  }
+  box.onclick = (ev) => {
+    const c = ev.target.closest('.uuai-c'); if (!c) return
+    input.value = c.textContent
+    p.querySelector('#uuai-f').requestSubmit()
+  }
+  input.oninput = () => chips(input.value.trim().length >= 2 ? suggest(input.value, 6) : [])
   p.querySelector('#uuai-f').onsubmit = async (ev) => {
     ev.preventDefault()
     const i = p.querySelector('#uuai-i'); const text = i.value.trim(); if (!text) return
     i.value = ''
     add('uuai-q', esc(text))
     const wait = add('uuai-a', '…')
-    try { const ans = await answer(text); wait.innerHTML = (me && me.name ? '<b>' + esc(me.name) + ' जी,</b> ' : '') + ans } catch (e) { wait.textContent = 'Error: ' + e.message }
+    chips([])
+    try {
+      const ans = await answer(text)
+      wait.innerHTML = (me && me.name ? '<b>' + esc(me.name) + ' जी,</b> ' : '') + ans
+      // 3 related questions after the answer
+      const K = kbScore(text.toLowerCase())
+      if (K.best && applicable(K.best) && allowed(K.best)) chips(related(K.best, 3).filter((t) => t.toLowerCase() !== text.toLowerCase()))
+    } catch (e) { wait.textContent = 'Error: ' + e.message }
   }
   return b
 }
