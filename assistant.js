@@ -6,7 +6,13 @@
 // The database rules (Supabase) also block other people's data.
 // ==========================================================
 import { createClient } from '@supabase/supabase-js'
-import { c as computeBalances, D as DEFAULTS, L as TYPES } from './rules-DjFRqf-7.js'
+import * as RULES from './rules.js'
+// find the helpers inside rules.js by their name / shape (the build shortens export names)
+const pickFn = (name) => Object.values(RULES).find((v) => typeof v === 'function' && v.name === name)
+const pickObj = (test) => Object.values(RULES).find((v) => v && typeof v === 'object' && test(v))
+const computeBalances = pickFn('computeBalances')
+const DEFAULTS = pickObj((v) => v.quotas && v.timing)
+const TYPES = pickObj((v) => v.CL && v.CL.name)
 
 const CFG = window.UU_CONFIG.supabase
 const sb = createClient(CFG.url, CFG.anonKey, { auth: { storageKey: 'uu-supabase-auth' } })
@@ -191,7 +197,7 @@ function kbScore(q) {
   }
   return { best, score: bs, more: second.slice(0, 2) }
 }
-const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC', hr: 'HR', hod: 'HOD', employee: 'Employee' }
+const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC', hr: 'HR', hod: 'HOD', employee: 'Faculty / Staff' }
 function allowed(e) {
   if (!e.r) return true
   if (e.r === 'A') return isAdmin()
@@ -204,12 +210,12 @@ const GUIDE = {
   vc: '<b>आपका role: VC</b><br>1. ✅ Approvals: जो leave chain में आप तक आए → Approve/Reject<br>2. 📊 Reports: सभी departments की leave/attendance<br>3. 📅 Calendar, 🔔 Notifications<br>4. अपनी leave: 📝 Apply Leave<br>मुझसे पूछें: "aaj kaun chhutti par", "pending leaves", "&lt;नाम&gt; ka balance"।',
   hr: '<b>आपका role: HR</b><br>1. 📊 Reports: सभी employees की leave, balance, attendance, late — print/Excel<br>2. मुझसे किसी employee का data पूछें: "&lt;नाम&gt; ka balance", "late list"<br>3. अपनी leave: 📝 Apply Leave → 📄 My Leaves<br>Employee/password/settings बदलना Dean करते हैं।',
   hod: '<b>आपका role: HOD</b><br>1. ✅ Approvals: department की leave पहले आप approve/reject करें (फिर Dean तक जाती है)<br>2. 📊 Reports व 📚 Time Tables: अपने department के<br>3. मुझसे department के किसी व्यक्ति का data पूछें<br>4. अपनी leave: 📝 Apply Leave (सीधे Dean/VC को जाती है)',
-  E: '<b>आपका role: Employee</b><br>1. 📝 Apply Leave: type → dates → reason → Submit<br>2. 📄 My Leaves: status देखें, pending cancel करें, approved form print करें<br>3. ⏱️ My Attendance: late/short leave/absent<br>4. 📅 Calendar: holidays<br>5. 👤 My Profile: password बदलें<br>Flow: आप → HOD → Dean। मुझसे पूछें: "mera balance", "meri attendance", "CL rule", "late rule", "comp off kaise"।',
+  E: '<b>आपका role: Faculty / Staff</b><br>1. 📝 Apply Leave: type → dates → reason → Submit<br>2. 📄 My Leaves: status देखें, pending cancel करें, approved form print करें<br>3. ⏱️ My Attendance: late/short leave/absent<br>4. 📅 Calendar: holidays<br>5. 👤 My Profile: password बदलें<br>Flow: आप → HOD → Dean। मुझसे पूछें: "mera balance", "meri attendance", "CL rule", "late rule", "comp off kaise"।',
 }
 function guide() { return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E }
 function kbAnswer(r) {
   let out = r.best.a
-  if (!allowed(r.best)) out = '⚠️ आपके role (' + (ROLE_NAME[role] || 'Employee') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out
+  if (!allowed(r.best)) out = '⚠️ आपके role (' + (ROLE_NAME[role] || 'Faculty / Staff') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out
   r.more = r.more.filter(allowed)
   if (r.more.length) out += '<br><br><small>यह भी: ' + r.more.map((e) => esc(e.k[0])).join(' · ') + '</small>'
   return out

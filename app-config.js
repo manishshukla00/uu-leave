@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var setV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
   function inputs() {
     var sel = document.querySelector('form select')
-    if (!sel || !/Employee \/ HOD/.test(sel.textContent)) return [] // not the login page
+    if (!sel || !/Faculty \/ HOD/.test(sel.textContent)) return [] // not the login page
     return [].slice.call(document.querySelectorAll('form input'))
   }
   function wipe() {
