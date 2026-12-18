@@ -145,7 +145,7 @@ const KB = [
  {k:['sandwich','prefix','suffix','sunday','रविवार','holiday beech'],a:'<b>Sunday/holiday नियम:</b> Sunday या holiday leave के पहले (prefix) या बाद (suffix) नहीं हो सकता — सिर्फ़ बीच में आ सकता है। CL में बीच के Sunday/holiday गिने नहीं जाते।'},
  {k:['half day','आधा दिन','half cl','1/2'],a:'<b>Half day:</b> सिर्फ़ CL में (½ CL)। Sunday/holiday पर half day नहीं।'},
  {k:['cl','casual leave','आकस्मिक','cl kitni'],a:'<b>CL (Casual Leave):</b> 8/साल; teaching period में महीने में 1। नए employee को हर पूरा महीना 1 (max 8)। Hostel/Gate staff: 3/महीना, 30/साल। बीच के Sunday/holiday नहीं गिने जाते।'},
- {k:['el','earned leave','अर्जित'],a:'<b>EL (Earned Leave):</b> 12/साल, max 36 तक जमा; एक बार में कम से कम 3 दिन। पहले साल में महीनों के हिसाब से।'},
+ {k:['el','earned leave','अर्जित','36'],a:'<b>EL (Earned Leave) — सिर्फ़ Staff (Non-Teaching):</b> नौकरी के <b>1 साल (12 महीने) पूरे होने के बाद ही</b> मिलती है — पहले साल में EL नहीं ले सकते (app apply नहीं होने देगा)। उसके बाद 12 दिन/साल, अधिकतम 36 दिन तक जमा; एक बार में कम से कम 3 दिन। Faculty को EL नहीं, उन्हें Vacation मिलता है।'},
  {k:['vacation','vl','winter','summer','अवकाश','छुट्टियाँ गर्मी'],a:'<b>Vacation (teaching):</b> 25 दिन/साल — Winter + Summer Vacation इसी 25 में से। नए joining पर महीनों के अनुपात में।'},
  {k:['pl','privilege'],a:'<b>PL (Privilege Leave):</b> एक बार में max 15 दिन।'},
  {k:['study leave','study','अध्ययन'],a:'<b>Study Leave:</b> 7 दिन/साल, सिर्फ़ 3+ साल की सेवा के बाद।'},
