@@ -5,7 +5,7 @@
 //   3. Shows notifications and opens the app when one is tapped
 // Data (leaves etc.) is NEVER cached here: it always comes fresh from the server / Firebase.
 // ==========================================================
-const CACHE = 'uu-leave-v1'
+const CACHE = 'uu-leave-v2' // change the number to clear old copies on every phone
 
 self.addEventListener('install', function () {
   self.skipWaiting()
@@ -37,7 +37,23 @@ self.addEventListener('fetch', function (event) {
     return
   }
 
-  // Files (js, css, icons): use the saved copy, and refresh it in the background
+  // Files WITHOUT a hash in the name (assistant.js, rules.js, fb-supabase.js …) change in place:
+  // always try the network first, so everybody gets the new version at once
+  const hashed = /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(url.pathname)
+  if (!hashed && /\.(js|css|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response.ok) {
+          const copy = response.clone()
+          caches.open(CACHE).then((cache) => cache.put(request, copy))
+        }
+        return response
+      }).catch(() => caches.match(request)),
+    )
+    return
+  }
+
+  // Hashed files (js, css) and icons never change: use the saved copy, refresh in the background
   event.respondWith(
     caches.match(request).then(function (saved) {
       const fresh = fetch(request).then(function (response) {
