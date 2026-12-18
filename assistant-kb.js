@@ -83,6 +83,14 @@ export const RULES_KB = [
     q: ['achanak chhutti leni pade to kya kare', 'phone par leave chalegi kya', 'bimar hone par leave baad me', 'medical leave kaise le'],
     a: '<b>अचानक (unplanned) leave:</b> phone पर सूचना leave नहीं मानी जाती। अपनी classes arrange करें, फिर <b>join करने के दिन</b> leave form कारण सहित HOD के माध्यम से VC को दें; ऐसा न करना अनुशासनहीनता है।<br>App: Emergency / Medical leave लौटने के <b>7 दिन</b> के अंदर दर्ज कर सकते हैं (Ordinance में अलग medical leave quota नहीं है)। बाकी छूटी leave HR की अनुमति (missed leave link) से।' },
 
+  { id: 'quota', n: ['leave quota', 'balance kab katta', 'leave balance', 'kota'], k: ['quota', 'kota', 'deduct', 'katna', 'wapas', 'reject', 'approve', 'notification'],
+    q: ['leave approve hone par balance kab katta hai', 'reject hone par leave wapas milti hai kya', 'pending leave ka balance', 'cancel karne par leave wapas', 'notification kab aata hai'],
+    a: '<b>Quota कैसे जुड़ता / कटता है (app में अपने-आप):</b><br>• Apply करते ही दिन <b>reserved</b> (pending) — दोबारा इस्तेमाल नहीं हो सकते।<br>• <b>Final approval</b> (आख़िरी authority) पर दिन quota से <b>कटते</b> हैं।<br>• <b>Reject</b> या <b>Cancel</b> पर कुछ नहीं कटता — reserved दिन <b>वापस</b>।<br>• OD, Out of Station, Emergency/Medical जैसी leave से quota नहीं कटता।<br><b>Notifications:</b> submit पर आपको; हर step पर आपको + अगले approver को; final decision पर आपको + पहले वाले approver (HOD) को; cancel पर approver को; missed leave भरने पर HR को।' },
+
+  { id: 'punch', n: ['single punch', 'ek punch', 'missing punch', 'missed leave'], k: ['punch', 'entry', 'exit', 'biometric', 'missed', 'chhooti', 'notify'],
+    q: ['ek hi punch laga to kya hoga', 'entry ya exit punch bhool gaya', 'single punch ki request kaise kare', 'chhooti leave kaise bhare', 'hod missed leave request kaise bheje'],
+    a: '<b>Single punch (सिर्फ़ entry या सिर्फ़ exit):</b> अपने-आप CL <b>नहीं</b> कटती — फ़ैसला Dean का।<br>• आप: Dashboard पर "Explain to HOD" → कारण लिखें → HOD support / not support करके Dean को भेजते हैं।<br>• HOD भी सीधे कारण के साथ Dean को भेज सकते हैं।<br>• Dean: <b>Accept</b> = कोई CL नहीं; <b>Reject</b> = CL कटती है। बिना कारण वाले दिनों पर Dean सीधे CL बना सकते हैं।<br>हर step पर आपको, HOD को और Dean को notification।<br><b>छूटी leave (न punch, न leave):</b> HR / HOD / Dean notify करते हैं → "अभी भरें" link (7 दिन) → HOD → Dean।' }
+
   { id: 'types', n: ['leave types', 'kaun kaun si leave', 'sabhi leave'], k: ['types', 'prakar', 'प्रकार', 'kaunsi'],
     q: ['mujhe kaun kaun si leave milti hai', 'leave kitne prakar ki hai', 'meri category ki leave'],
     a: 'TYPES' }, // filled by assistant.js for the user's category
