@@ -330,7 +330,7 @@ function intro() {
 // ---------- chat window ----------
 function ui() {
   const css = document.createElement('style')
-  css.textContent = '#uuai-b{position:fixed;right:16px;bottom:16px;z-index:9999;width:56px;height:56px;border-radius:50%;border:0;background:#4f46e5;color:#fff;font-size:26px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}#uuai-p{position:fixed;right:16px;bottom:84px;z-index:9999;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 110px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;font:14px/1.45 system-ui,sans-serif}#uuai-p.o{display:flex}#uuai-h{background:#1e1b4b;color:#fff;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between}#uuai-m{flex:1;overflow:auto;padding:12px;background:#f1f5f9}.uuai-q,.uuai-a{max-width:88%;padding:8px 11px;border-radius:12px;margin:6px 0;word-wrap:break-word}.uuai-q{background:#4f46e5;color:#fff;margin-left:auto}.uuai-a{background:#fff;border:1px solid #e2e8f0}#uuai-f{display:flex;gap:6px;padding:8px;border-top:1px solid #e2e8f0}#uuai-i{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}#uuai-s{border:0;background:#4f46e5;color:#fff;border-radius:10px;padding:0 14px;font-size:16px}'
+  css.textContent = '#uuai-b{position:fixed;right:16px;bottom:96px;touch-action:none;z-index:9999;width:56px;height:56px;border-radius:50%;border:0;background:#4f46e5;color:#fff;font-size:26px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}#uuai-p{position:fixed;right:16px;bottom:160px;z-index:9999;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 190px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;font:14px/1.45 system-ui,sans-serif}#uuai-p.o{display:flex}#uuai-h{background:#1e1b4b;color:#fff;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between}#uuai-m{flex:1;overflow:auto;padding:12px;background:#f1f5f9}.uuai-q,.uuai-a{max-width:88%;padding:8px 11px;border-radius:12px;margin:6px 0;word-wrap:break-word}.uuai-q{background:#4f46e5;color:#fff;margin-left:auto}.uuai-a{background:#fff;border:1px solid #e2e8f0}#uuai-f{display:flex;gap:6px;padding:8px;border-top:1px solid #e2e8f0}#uuai-i{flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}#uuai-s{border:0;background:#4f46e5;color:#fff;border-radius:10px;padding:0 14px;font-size:16px}'
   css.textContent += '#uuai-s{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px;max-height:84px;overflow:auto}.uuai-c{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer}.uuai-c:hover{background:#e0e7ff}'
   document.head.appendChild(css)
   const b = document.createElement('button')
@@ -342,7 +342,44 @@ function ui() {
   const m = p.querySelector('#uuai-m')
   const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; m.appendChild(d); m.scrollTop = m.scrollHeight; return d }
   let started = false
-  b.onclick = () => { p.classList.toggle('o'); if (!started) { started = true; add('uuai-a', intro()) } }
+  // ----- movable button: drag it anywhere; the place is remembered on this device -----
+  try {
+    const saved = JSON.parse(localStorage.getItem('uuai_pos') || 'null')
+    if (saved) { b.style.right = saved.r + 'px'; b.style.bottom = saved.b + 'px' }
+  } catch (e) { /* ignore */ }
+  function placePanel() {
+    // open the chat just above the button (inside the screen)
+    const r = b.getBoundingClientRect()
+    p.style.right = Math.max(8, Math.min(innerWidth - r.right, innerWidth - 300)) + 'px'
+    p.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px'
+    p.style.height = 'min(520px,' + Math.max(260, r.top - 24) + 'px)'
+  }
+  let drag = null
+  b.addEventListener('pointerdown', (ev) => {
+    drag = { x: ev.clientX, y: ev.clientY, r: parseFloat(getComputedStyle(b).right), b: parseFloat(getComputedStyle(b).bottom), moved: false }
+    b.setPointerCapture(ev.pointerId)
+  })
+  b.addEventListener('pointermove', (ev) => {
+    if (!drag) return
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true
+    if (!drag.moved) return
+    b.style.right = Math.min(innerWidth - 64, Math.max(4, drag.r - dx)) + 'px'
+    b.style.bottom = Math.min(innerHeight - 64, Math.max(70, drag.b - dy)) + 'px'
+    if (p.classList.contains('o')) placePanel()
+  })
+  b.addEventListener('pointerup', () => {
+    if (!drag) return
+    const wasDrag = drag.moved
+    drag = null
+    if (wasDrag) {
+      try { localStorage.setItem('uuai_pos', JSON.stringify({ r: parseFloat(b.style.right), b: parseFloat(b.style.bottom) })) } catch (e) { /* ignore */ }
+      return
+    }
+    placePanel()
+    p.classList.toggle('o')
+    if (!started) { started = true; add('uuai-a', intro()) }
+  })
   p.querySelector('#uuai-x').onclick = () => p.classList.remove('o')
   // ----- suggestions: questions that match what the user types -----
   const box = p.querySelector('#uuai-s')
