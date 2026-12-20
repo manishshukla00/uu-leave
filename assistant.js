@@ -197,13 +197,16 @@ function kbScore(q) {
     }
     score[e.id] = s
   }
+  // best match with ONE sample question of each topic (counted once, not added up)
+  const bestSim = {}
   for (const b of BANK) {
     const bw = words(b.q)
     const common = bw.filter((w) => qw.includes(w)).length
     if (!common) continue
     const sim = (2 * common) / (bw.length + qw.length) // 0..1
-    if (sim >= 0.5) score[b.id] = Math.max(score[b.id] || 0, score[b.id] + sim * 2)
+    if (sim >= 0.5 && sim > (bestSim[b.id] || 0)) bestSim[b.id] = sim
   }
+  for (const id in bestSim) score[id] = (score[id] || 0) + bestSim[id] * 4
   const ranked = KB.filter((e) => score[e.id] > 0).sort((x, y) => score[y.id] - score[x.id])
   return { best: ranked[0] || null, score: ranked[0] ? score[ranked[0].id] : 0, more: ranked.slice(1, 3) }
 }
@@ -238,7 +241,7 @@ const GUIDE = {
   vc: '<b>आपका role: VC — leave का पूरा अधिकार</b><br>1. ✅ Approvals: किसी भी stage की leave Approve/Reject, और फ़ैसला बदलना (override)<br>2. 📊 Reports: सभी departments की leave/attendance<br>3. 📅 Calendar, 🔔 Notifications<br>4. अपनी leave: 📝 Apply Leave<br>मुझसे पूछें: "aaj kaun chhutti par", "pending leaves", "&lt;नाम&gt; ka balance"।',
   hr: '<b>आपका role: HR</b><br>1. 📊 Reports: सभी employees की leave, balance, attendance, late — print/Excel<br>2. मुझसे किसी employee का data पूछें: "&lt;नाम&gt; ka balance", "late list"<br>3. अपनी leave: 📝 Apply Leave → 📄 My Leaves<br>Employee/password/settings बदलना Dean करते हैं।',
   hod: '<b>आपका role: HOD</b><br>1. ✅ Approvals: department की leave पहले आप approve/reject करें (फिर Dean तक जाती है)<br>2. 📊 Reports व 📚 Time Tables: अपने department के<br>3. मुझसे department के किसी व्यक्ति का data पूछें<br>4. अपनी leave: 📝 Apply Leave (सीधे Dean/VC को जाती है)',
-  E: '<b>आपका role: Faculty / Staff</b><br>1. 📝 Apply Leave: type → dates → reason → Submit<br>2. 📄 My Leaves: status देखें, pending cancel करें, approved form print करें<br>3. ⏱️ My Attendance: late/short leave/absent<br>4. 📅 Calendar: holidays<br>5. 👤 My Profile: password बदलें<br>Flow: आप → HOD → Dean। मुझसे पूछें: "mera balance", "meri attendance", "CL rule", "late rule", "comp off kaise"।',
+  E: '<b>आपका role: Faculty / Staff — app कैसे चलाएँ (step by step)</b><br><b>1. Leave apply:</b> 📝 Apply Leave → leave type → dates (CL में half day) → reason → (faculty: class adjustment) → Submit। उसी दिन या पहले apply करें।<br><b>2. आगे क्या होता है:</b> आप → <b>HOD</b> → <b>Dean</b> (final)। हर step पर आपको 🔔 notification आता है।<br><b>3. Quota:</b> apply पर दिन reserved; final approval पर कटते हैं; reject/cancel पर वापस।<br><b>4. Status / cancel / print:</b> 📄 My Leaves — pending leave cancel करें, approved का form print करें।<br><b>5. Attendance:</b> ⏱️ My Attendance — late, short leave, ½ CL देखें।<br><b>6. छूटी leave:</b> ऊपर "Apply now" banner आए तो 7 दिन में भरें।<br><b>7. Single punch:</b> Dashboard पर "Explain to HOD" से कारण भेजें — फ़ैसला Dean करेंगे।<br><b>8. Vacation (faculty):</b> 🏖️ Vacation Slots से slot चुनें।<br><b>9. Password:</b> 👤 My Profile।<br>पूछें: "mera balance", "meri attendance", "CL ka rule", "late rule", "comp off kaise"।',
 }
 function guide() { return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E }
 function kbAnswer(r) {
@@ -320,7 +323,7 @@ function examples() {
   const a = ['• meri leave balance', '• meri attendance november', '• meri leaves ka status', '• leave kaise apply kare', '• password kaise badle', '• short leave rules']
   if (seesOthers()) a.push('• aaj leave par kaun hai', '• pending leaves', '• november me sabse zyada late kaun', '• kitne employees hai', '• [नाम] की details (जैसे: Rahul Vyas)')
   if (isAdmin()) a.push('• demo mode kaise chalaye')
-  a.push('• admin kya kya kar sakta hai'); a.unshift('• mera role / app kaise chalaye')
+  a.push('• admin kya kya kar sakta hai'); a.unshift('• mera role / app kaise chalaye', '• leave ka poora process')
   return a.join('<br>')
 }
 function intro() {
