@@ -10,7 +10,12 @@ import { createClient } from '@supabase/supabase-js'
 while (!window.UU_RULES) await new Promise((r) => setTimeout(r, 200))
 const { computeBalances, DEFAULT_SETTINGS: DEFAULTS, LEAVE_TYPES: TYPES } = window.UU_RULES
 // leave rules (Ordinance 2026) + question bank — same ?v= as this file, so the browser never mixes old and new
-const { RULES_KB, questionBank } = await import('./assistant-kb.js?v=' + (new URL(import.meta.url).searchParams.get('v') || ''))
+const VER = new URL(import.meta.url).searchParams.get('v') || ''
+const { RULES_KB, questionBank } = await import('./assistant-kb.js?v=' + VER)
+// English answers (the assistant replies in English unless the question is typed in Hindi)
+const { EN, EN_GUIDE, EN_ROLES, EN_TYPES } = await import('./assistant-en.js?v=' + VER)
+let HI = false // true when the current question contains Hindi (Devanagari) letters
+const T = (hi, en) => (HI ? hi : en)
 
 const CFG = window.UU_CONFIG.supabase
 const sb = createClient(CFG.url, CFG.anonKey, { auth: { storageKey: 'uu-supabase-auth' } })
@@ -74,14 +79,14 @@ async function balancesOf(emp) {
     const x = b[k]
     if (!x || typeof x !== 'object' || !('balance' in x)) continue
     if (!x.entitled && !x.used && !x.pending) continue
-    lines.push('<b>' + esc((TYPES[k] && TYPES[k].name) || k) + '</b>: बाकी ' + x.balance + ' (मिली ' + x.entitled + ', ली ' + x.used + (x.pending ? ', pending ' + x.pending : '') + ')')
+    lines.push('<b>' + esc((TYPES[k] && TYPES[k].name) || k) + '</b>: ' + T('बाकी ', 'balance ') + x.balance + ' (' + T('मिली ', 'entitled ') + x.entitled + ', ' + T('ली ', 'used ') + x.used + (x.pending ? ', pending ' + x.pending : '') + ')')
   }
-  return lines.length ? lines.join('<br>') : 'अभी कोई leave balance नहीं मिला।'
+  return lines.length ? lines.join('<br>') : T('अभी कोई leave balance नहीं मिला।', 'No leave balance found.')
 }
 async function recentLeaves(empId, n) {
   const lv = (await list('leaves', 'empId', empId)).filter((l) => l.source !== 'opening')
   lv.sort((a, b) => String(b.from).localeCompare(String(a.from)))
-  if (!lv.length) return 'कोई leave application नहीं।'
+  if (!lv.length) return T('कोई leave application नहीं।', 'No leave applications.')
   return lv.slice(0, n).map((l) => esc((TYPES[l.type] && TYPES[l.type].short) || l.type) + ' ' + esc(l.from) + (l.to && l.to !== l.from ? ' → ' + esc(l.to) : '') + ' — <b>' + esc(l.status) + '</b>').join('<br>')
 }
 async function personCard(e, q) {
@@ -89,8 +94,8 @@ async function personCard(e, q) {
   let h = '<b>' + esc(e.name) + '</b> — ' + esc(e.designation || '') + ', ' + esc(e.department || '')
   if (seesOthers() && e.id !== me.id && e.phone) h += '<br>📞 ' + esc(e.phone)
   h += '<br><br><u>Leave balance</u><br>' + (await balancesOf(e))
-  h += '<br><br><u>Attendance ' + esc(a.month) + '</u><br>दिन: ' + a.days + ', Late: ' + a.late + ', Short leave: ' + a.sl + ', ½ CL: ' + a.half
-  h += '<br><br><u>हाल की leaves</u><br>' + (await recentLeaves(e.id, 5))
+  h += '<br><br><u>Attendance ' + esc(a.month) + '</u><br>' + T('दिन: ', 'Days: ') + a.days + ', Late: ' + a.late + ', Short leave: ' + a.sl + ', ½ CL: ' + a.half
+  h += '<br><br><u>' + T('हाल की leaves', 'Recent leaves') + '</u><br>' + (await recentLeaves(e.id, 5))
   return h
 }
 function findPerson(q, emps) {
@@ -178,6 +183,10 @@ function typesAnswer() {
     S: 'CL (8/साल), Short Leave, EL (12/साल, 1 साल बाद, 36 तक जमा), Comp-Off, Duty Leave (OD), EOL',
     H: 'CL (3/महीना, 30/साल), Short Leave, Comp-Off, Duty Leave (OD), EOL',
   }
+  if (!HI) {
+    if (authority()) return '<b>Leave types by category:</b><br>• <b>Faculty:</b> ' + EN_TYPES.F + '<br>• <b>Staff:</b> ' + EN_TYPES.S + '<br>• <b>Hostel / Gate:</b> ' + EN_TYPES.H
+    return '<b>Leave available to you (' + CAT_NAME[myCat()] + '):</b> ' + EN_TYPES[myCat()] + '. Ask about any of them, e.g. "' + (myCat() === 'S' ? 'EL' : 'CL') + ' rule".'
+  }
   if (authority()) return '<b>Leave types (category अनुसार):</b><br>• <b>Faculty:</b> ' + L.F + '<br>• <b>Staff:</b> ' + L.S + '<br>• <b>Hostel/Gate:</b> ' + L.H
   return '<b>आपकी category (' + CAT_NAME[myCat()] + ') की leaves:</b> ' + L[myCat()] + '। किसी का नाम लिखकर पूछें, जैसे "' + (myCat() === 'S' ? 'EL' : 'CL') + ' ka rule"।'
 }
@@ -240,36 +249,41 @@ const GUIDE = {
   hod: '<b>आपका role: HOD</b><br>1. ✅ Approvals: department की leave पहले आप approve/reject करें (फिर Dean तक जाती है)<br>2. 📊 Reports व 📚 Time Tables: अपने department के<br>3. मुझसे department के किसी व्यक्ति का data पूछें<br>4. अपनी leave: 📝 Apply Leave (सीधे Dean/VC को जाती है)',
   E: '<b>आपका role: Faculty / Staff — app कैसे चलाएँ (step by step)</b><br><b>1. Leave apply:</b> 📝 Apply Leave → leave type → dates (CL में half day) → reason → (faculty: class adjustment) → Submit। उसी दिन या पहले apply करें।<br><b>2. आगे क्या होता है:</b> आप → <b>HOD</b> → <b>Dean</b> (final)। हर step पर आपको 🔔 notification आता है।<br><b>3. Quota:</b> apply पर दिन reserved; final approval पर कटते हैं; reject/cancel पर वापस।<br><b>4. Status / cancel / print:</b> 📄 My Leaves — pending leave cancel करें, approved का form print करें।<br><b>5. Attendance:</b> ⏱️ My Attendance — late, short leave, ½ CL देखें।<br><b>6. छूटी leave:</b> ऊपर "Apply now" banner आए तो 7 दिन में भरें।<br><b>7. Single punch:</b> Dashboard पर "Explain to HOD" से कारण भेजें — फ़ैसला Dean करेंगे।<br><b>8. Vacation (faculty):</b> 🏖️ Vacation Slots से slot चुनें।<br><b>9. Password:</b> 👤 My Profile।<br>पूछें: "mera balance", "meri attendance", "CL ka rule", "late rule", "comp off kaise"।',
 }
-function guide() { return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E }
+function guide() {
+  if (!HI) return isAdmin() ? EN_GUIDE.A : EN_GUIDE[role] || EN_GUIDE.E
+  return isAdmin() ? GUIDE.A : GUIDE[role] || GUIDE.E
+}
 function kbAnswer(r) {
   if (r.best.id === 'types') return typesAnswer()
   if (!applicable(r.best)) {
     const forName = r.best.for.split('').map((c) => CAT_NAME[c]).join(' / ')
+    if (!HI) return 'ℹ️ This rule applies only to <b>' + forName + '</b> — it does not apply to your category (' + CAT_NAME[myCat()] + ').<br><br>' + typesAnswer()
     return 'ℹ️ यह नियम सिर्फ़ <b>' + forName + '</b> के लिए है — आपकी category (' + CAT_NAME[myCat()] + ') पर लागू नहीं होता।<br><br>' + typesAnswer()
   }
-  let out = r.best.a
-  if (!allowed(r.best)) out = '⚠️ आपके role (' + (ROLE_NAME[role] || 'Faculty / Staff') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out
+  let out = (!HI && EN[r.best.id]) || r.best.a
+  if (!allowed(r.best)) out = (HI ? '⚠️ आपके role (' + (ROLE_NAME[role] || 'Faculty / Staff') + ') में यह option नहीं है — यह काम ' + (r.best.r === 'A' ? 'Dean' : 'HOD/Dean/VC') + ' करते हैं। जानकारी के लिए:<br>' + out : '⚠️ This option is not available for your role (' + (ROLE_NAME[role] || 'Faculty / Staff') + ') — it is done by ' + (r.best.r === 'A' ? 'the Dean / VC' : 'the HOD / Dean / VC') + '. For information:<br>' + out)
   r.more = r.more.filter((e) => allowed(e) && applicable(e))
-  if (r.more.length) out += '<br><br><small>यह भी: ' + r.more.map((e) => esc((e.n || e.k)[0])).join(' · ') + '</small>'
+  if (r.more.length) out += '<br><br><small>' + T('यह भी: ', 'See also: ') + r.more.map((e) => esc((e.n || e.k)[0])).join(' · ') + '</small>'
   return out
 }
 
 // ---------- answer ----------
 async function answer(raw) {
+  HI = /[\u0900-\u097F]/.test(raw)
   const q = raw.toLowerCase().trim()
-  if (/(kisne|kis ne|who|किसने).*(bana|develop|made|create|बनाया)|developer|developed by|banaya kisne/.test(q)) return 'ये app <b>United University, Prayagraj</b> ने develop किया है।'
+  if (/(kisne|kis ne|who|किसने).*(bana|develop|made|create|बनाया)|developer|developed by|banaya kisne/.test(q)) return T('ये app <b>United University, Prayagraj</b> ने develop किया है।', 'This app has been developed by <b>United University, Prayagraj</b>.')
   if (/(mera role|meri authority|main kya kar|mai kya kar|मैं क्या कर|मेरा role|guide|kaise chalaye|app kaise chala|poora process|full process|मेरे अधिकार|my role|what can i)/.test(q)) return guide()
-  if (/(admin|dean|vc|hr|hod|employee|role|कौन क्या)[\s\S]*(kya kya|kya kar|kar sakt|what can|can do|power|adhikar|अधिकार|काम|कर सकत)/.test(q)) return '<b>कौन क्या कर सकता है:</b><br>• <b>Dean (Admin):</b> पूरा data देखना; employees जोड़ना/बदलना; passwords व login IDs; attendance/data import; Rules &amp; Settings; holidays/calendar; leave final approve/reject; reports व print; demo mode start/stop।<br>• <b>VC:</b> सभी leaves व reports देखना, ज़रूरी leaves approve करना।<br>• <b>HR:</b> सभी employees का data, attendance व reports देखना।<br>• <b>HOD:</b> अपने department की leaves approve/reject व उनका data देखना।<br>• <b>Employee:</b> leave apply/cancel, अपना balance, attendance, profile, password बदलना, form print।<br><br>अपने role की पूरी guide: <b>"mera role"</b> लिखें।'
+  if (/who can do|(admin|dean|vc|hr|hod|employee|role|कौन क्या)[\s\S]*(kya kya|kya kar|kar sakt|what can|can do|power|adhikar|अधिकार|काम|कर सकत)/.test(q)) return HI ? '<b>कौन क्या कर सकता है:</b><br>• <b>Dean (Admin):</b> पूरा data देखना; employees जोड़ना/बदलना; passwords व login IDs; attendance/data import; Rules &amp; Settings; holidays/calendar; leave final approve/reject; reports व print; demo mode start/stop।<br>• <b>VC:</b> सभी leaves व reports देखना, ज़रूरी leaves approve करना।<br>• <b>HR:</b> सभी employees का data, attendance व reports देखना।<br>• <b>HOD:</b> अपने department की leaves approve/reject व उनका data देखना।<br>• <b>Employee:</b> leave apply/cancel, अपना balance, attendance, profile, password बदलना, form print।<br><br>अपने role की पूरी guide: <b>"mera role"</b> लिखें।' : EN_ROLES
   if (!q || /^(hi|hello|hii|namaste|नमस्ते|help|madad|मदद)\b/.test(q)) return intro()
 
   const K = kbScore(q)
-  if ((K.score >= 2 || (K.score >= 1 && /(kaise|kya hai|kya hota|rule|niyam|नियम|कैसे|क्या है|how|what|kab|milti|milta|role|kaam|matlab|meaning)/.test(q))) && !/\b(mera|meri|my|mujhe|aaj|today|pending|list)\b/.test(q)) return kbAnswer(K)
+  if ((K.score >= 2 || (K.score >= 1 && /(kaise|kya hai|kya hota|rule|niyam|नियम|कैसे|क्या|कितनी|कब|मिलती|how|what|when|kab|milti|milta|role|kaam|matlab|meaning)/.test(q))) && !/\b(mera|meri|my|mujhe|aaj|today|pending|list)\b/.test(q)) return kbAnswer(K)
   const emps = await list('employees')
   const other = findPerson(q, emps.filter((e) => e.id !== me.id))
   const aboutMe = /\b(my|mera|meri|mere|mujhe|main)\b|मेरा|मेरी|मेरे/.test(q)
 
   if (other && !aboutMe) {
-    if (!seesOthers()) return 'माफ़ कीजिए, आप सिर्फ़ <b>अपना</b> data देख सकते हैं। (जैसे: "meri leave balance", "meri attendance")'
+    if (!seesOthers()) return T('माफ़ कीजिए, आप सिर्फ़ <b>अपना</b> data देख सकते हैं। (जैसे: "meri leave balance", "meri attendance")', 'Sorry, you can view only <b>your own</b> data (e.g. "my leave balance", "my attendance").')
     if (role === 'hod' && other.department !== me.department) return 'आप सिर्फ़ अपने department (' + esc(me.department) + ') के लोगों का data देख सकते हैं।'
     return personCard(other, q)
   }
@@ -278,7 +292,7 @@ async function answer(raw) {
     if (/(aaj|today|आज)/.test(q) && /(leave|chhutti|छुट्टी|absent|off)/.test(q)) {
       const t = today()
       const lv = (await list('leaves')).filter((l) => l.status === 'approved' && l.source !== 'opening' && l.from <= t && (l.to || l.from) >= t)
-      return lv.length ? '<b>आज leave पर (' + lv.length + '):</b><br>' + lv.map((l) => esc(l.empName) + ' — ' + esc(l.department) + ' (' + esc(l.type) + ')').join('<br>') : 'आज कोई approved leave नहीं है।'
+      return lv.length ? T('<b>आज leave पर (', '<b>On leave today (') + lv.length + '):</b><br>' + lv.map((l) => esc(l.empName) + ' — ' + esc(l.department) + ' (' + esc(l.type) + ')').join('<br>') : 'आज कोई approved leave नहीं है।'
     }
     if (/pending/.test(q)) {
       const lv = (await list('leaves')).filter((l) => l.status === 'pending')
@@ -292,7 +306,7 @@ async function answer(raw) {
       for (const a of att) if (a.month === month && a.arrival === 'late') cnt[a.empId] = (cnt[a.empId] || 0) + 1
       const byId = Object.fromEntries(emps.map((e) => [e.id, e]))
       const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 15)
-      return top.length ? '<b>सबसे ज़्यादा late (' + esc(month) + '):</b><br>' + top.map(([id, n]) => esc((byId[id] || {}).name || id) + ' — ' + n).join('<br>') : 'इस महीने कोई late record नहीं।'
+      return top.length ? T('<b>सबसे ज़्यादा late (', '<b>Most late arrivals (') + esc(month) + '):</b><br>' + top.map(([id, n]) => esc((byId[id] || {}).name || id) + ' — ' + n).join('<br>') : 'इस महीने कोई late record नहीं।'
     }
     if (/(kitne|how many|total|count|कितने|संख्या)/.test(q) && /(employee|staff|log|faculty|teacher|कर्मचारी)/.test(q)) {
       const active = emps.filter((e) => e.active !== false)
@@ -300,23 +314,29 @@ async function answer(raw) {
       if (dep) return '<b>' + esc(dep) + '</b> में ' + active.filter((e) => e.department === dep).length + ' employees।'
       const by = {}
       for (const e of active) by[e.department] = (by[e.department] || 0) + 1
-      return '<b>कुल employees: ' + active.length + '</b><br>' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([d, n]) => esc(d) + ': ' + n).join('<br>')
+      return T('<b>कुल employees: ', '<b>Total faculty &amp; staff: ') + active.length + '</b><br>' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([d, n]) => esc(d) + ': ' + n).join('<br>')
     }
-    if (isAdmin()) for (const [re, text] of ADMIN_HELP) if (re.test(q)) return text
+    if (isAdmin() && HI) for (const [re, text] of ADMIN_HELP) if (re.test(q)) return text
   }
 
-  if (/balance|bach|बच|baki|बाकी|remaining|kitni (cl|leave|chhutti)|कितनी/.test(q)) return '<b>आपकी leave balance:</b><br>' + (await balancesOf(me))
+  if (/balance|bach|बच|baki|बाकी|remaining|kitni (cl|leave|chhutti)|कितनी/.test(q)) return T('<b>आपकी leave balance:</b><br>', '<b>Your leave balance:</b><br>') + (await balancesOf(me))
   if (/attendance|hajri|हाज़िरी|हाजिरी|punch|late|short leave kitni/.test(q) && !/rule|niyam|timing/.test(q)) {
     const a = await attendanceOf(me.id, q)
-    return '<b>आपकी attendance (' + esc(a.month) + '):</b><br>दिन: ' + a.days + ', Late: ' + a.late + ', Short leave: ' + a.sl + ', ½ CL: ' + a.half
+    return T('<b>आपकी attendance (', '<b>Your attendance (') + esc(a.month) + '):</b><br>' + T('दिन: ', 'Days: ') + a.days + ', Late: ' + a.late + ', Short leave: ' + a.sl + ', ½ CL: ' + a.half
   }
-  if (/(my|meri|mera|मेरी).*(leave|application|chhutti)|status/.test(q) && !/category|kaun kaun|type|prakar|प्रकार/.test(q)) return '<b>आपकी हाल की leaves:</b><br>' + (await recentLeaves(me.id, 8))
+  if (/(my|meri|mera|मेरी).*(leave|application|chhutti)|status/.test(q) && !/category|kaun kaun|type|prakar|प्रकार/.test(q)) return T('<b>आपकी हाल की leaves:</b><br>', '<b>Your recent leaves:</b><br>') + (await recentLeaves(me.id, 8))
   if (/profile|detail|kaun hu|who am i/.test(q)) return personCard(me, q)
   if (K.score >= 1) return kbAnswer(K)
-  for (const [re, text] of HELP) if (re.test(q)) return text
-  return 'ये सवाल मैं समझ नहीं पाया। ऐसे पूछें:<br>' + examples()
+  if (HI) for (const [re, text] of HELP) if (re.test(q)) return text
+  return T('ये सवाल मैं समझ नहीं पाया। ऐसे पूछें:<br>', 'Sorry, I did not understand that. You can ask:<br>') + examples()
 }
 function examples() {
+  if (!HI) {
+    const a = ['• my role / how to use the app', '• complete leave process', '• my leave balance', '• my attendance november', '• my leave status', '• how to apply for leave', '• CL rule', '• short leave rules']
+    if (seesOthers()) a.push('• who is on leave today', '• pending leaves', '• late list november', '• how many employees', '• [name] details (e.g. Rahul Vyas)')
+    a.push('• who can do what')
+    return a.join('<br>')
+  }
   const a = ['• meri leave balance', '• meri attendance november', '• meri leaves ka status', '• leave kaise apply kare', '• password kaise badle', '• short leave rules']
   if (seesOthers()) a.push('• aaj leave par kaun hai', '• pending leaves', '• november me sabse zyada late kaun', '• kitne employees hai', '• [नाम] की details (जैसे: Rahul Vyas)')
   if (isAdmin()) a.push('• demo mode kaise chalaye')
@@ -324,6 +344,7 @@ function examples() {
   return a.join('<br>')
 }
 function intro() {
+  if (!HI) return 'Hello ' + esc(me.name) + '! I am the UU Leave Assistant. ' + (isAdmin() ? 'You can ask about the data of the whole University.' : seesOthers() ? 'You can ask about the data within your authority.' : 'You can ask about your own leave, attendance and how to use the app.') + ' (Type in Hindi for a Hindi reply.)<br><br>' + examples()
   return 'नमस्ते ' + esc(me.name) + '! मैं UU Leave Assistant हूँ। ' + (isAdmin() ? 'आप पूरे app का data पूछ सकते हैं।' : seesOthers() ? 'आप अपने अधिकार वाला data पूछ सकते हैं।' : 'आप अपना data और app चलाने के बारे में पूछ सकते हैं।') + '<br><br>' + examples()
 }
 
@@ -402,7 +423,7 @@ function ui() {
     chips([])
     try {
       const ans = await answer(text)
-      wait.innerHTML = (me && me.name ? '<b>' + esc(me.name) + ' जी,</b> ' : '') + ans
+      wait.innerHTML = (me && me.name ? '<b>' + esc(me.name) + (HI ? ' जी' : '') + ',</b> ' : '') + ans
       // 3 related questions after the answer
       const K = kbScore(text.toLowerCase())
       if (K.best && applicable(K.best) && allowed(K.best)) chips(related(K.best, 3).filter((t) => t.toLowerCase() !== text.toLowerCase()))

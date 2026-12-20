@@ -19,7 +19,7 @@ export const RULES_KB = [
     q: ['leave ke general niyam kya hai', 'kya leave mera adhikar hai', 'leave kaun sanction karta hai'],
     a: '<b>सामान्य नियम (Ordinance 2026, Service Ordinance 2):</b> leave VC या उनके nominee के विवेक (discretion) पर, काम की ज़रूरत देखकर दी जाती है — इसे अधिकार (right) के रूप में claim नहीं कर सकते। University और students के काम को प्राथमिकता देनी है। Holidays: Academic Calendar के अनुसार।' },
 
-  { id: 'cl', for: 'FS', n: ['cl', 'casual leave', 'आकस्मिक अवकाश'], k: ['casual', 'आकस्मिक'],
+  { id: 'cl', for: 'FS', n: ['cl', 'casual leave', 'आकस्मिक अवकाश'], k: ['casual', 'आकस्मिक', 'सीएल', 'कैजुअल'],
     q: ['cl kitni milti hai', 'ek mahine me kitni cl le sakte hai', 'pehle saal me cl kitni', 'cl lapse hoti hai kya', 'cl kab tak valid hai'],
     a: '<b>CL (Casual Leave):</b> एक academic year (1 Aug – 31 Jul) में अधिकतम <b>8 दिन</b>।<br>• Faculty: teaching period में महीने में <b>1 से ज़्यादा CL नहीं</b> (विशेष स्थिति में VC/PVC की अनुमति से)।<br>• पहले साल: हर पूरे किए महीने पर 1 CL (pro-rata)।<br>• Half day: urgent स्थिति में; ½ दिन present गिने जाने के लिए campus में कम से कम 4 घंटे रहना ज़रूरी; duties पहले से arrange करें (faculty उस दिन के theory lectures ज़रूर लें)।<br>• Academic year के अंत में CL <b>lapse</b> हो जाती है (आगे नहीं जुड़ती)।' },
 
@@ -27,11 +27,11 @@ export const RULES_KB = [
     q: ['hostel staff ko cl kitni milti hai', 'gate staff ki leave'],
     a: '<b>Hostel / Gate staff की CL:</b> महीने में अधिकतम <b>3 दिन</b> (Sunday और University holidays सहित), साल में अधिकतम <b>30 दिन</b>।' },
 
-  { id: 'el', for: 'S', n: ['el', 'earned leave', 'अर्जित अवकाश'], k: ['earned', '36', 'अर्जित'],
+  { id: 'el', for: 'S', n: ['el', 'earned leave', 'अर्जित अवकाश'], k: ['earned', '36', 'अर्जित', 'ईएल', 'अर्जित'],
     q: ['el kitni milti hai', 'el kab se milti hai', '36 din wali leave', 'el kitni jama ho sakti hai', 'el kam se kam kitne din'],
     a: '<b>EL (Earned Leave) — सिर्फ़ Non-Teaching (office / technical) staff:</b><br>• नौकरी के <b>12 महीने पूरे होने के बाद ही</b> मिलती है।<br>• <b>12 दिन</b> प्रति academic year; अधिकतम <b>36 दिन</b> तक जमा (LWP की अवधि गिनती में नहीं)।<br>• एक बार में कम से कम <b>3 दिन</b>।<br>• Head of Institution को पहले सूचना और पूर्व स्वीकृति ज़रूरी; VC, HOD की सिफ़ारिश पर देते हैं।<br>• Teaching period में नहीं — केवल विशेष स्थिति में Head की अनुमति से।' },
 
-  { id: 'vacation', for: 'F', n: ['vacation', 'summer vacation', 'winter vacation', 'vl', 'अवकाश'], k: ['summer', 'winter', 'garmi', 'sardi', 'छुट्टियाँ', 'slot', '25'],
+  { id: 'vacation', for: 'F', n: ['vacation', 'summer vacation', 'winter vacation', 'vl', 'अवकाश'], k: ['summer', 'winter', 'garmi', 'sardi', 'छुट्टियाँ', 'slot', '25', 'वेकेशन', 'ग्रीष्मकालीन', 'शीतकालीन'],
     q: ['vacation kitne din ki hoti hai', 'summer vacation kitni', 'winter vacation kitni', 'vacation slot kaise chune', 'pehle saal vacation milti hai kya'],
     a: '<b>Vacation (सिर्फ़ Faculty):</b><br>• पूरी vacation नौकरी के <b>12 महीने बाद</b>।<br>• साल में अधिकतम <b>25 दिन</b> (Summer + Winter मिलाकर), academic ज़रूरत के अनुसार।<br>• पहले साल: pro-rata, VC तय करते हैं।<br>• तारीख़ें / slots Dean तय करते हैं — app में 🏖️ <b>Vacation Slots</b> से अपना slot चुनें (हर season एक)।<br>• Vacation में काम करना पड़ा तो न ली गई vacation <b>PL</b> में बदल जाती है।' },
 
@@ -43,7 +43,7 @@ export const RULES_KB = [
     q: ['study leave kitni milti hai', 'phd ke liye leave', 'study leave ki sharten', 'noc kaise milega'],
     a: '<b>Study Leave (Faculty):</b><br>• <b>3+ साल</b> की सेवा पर <b>7 दिन</b> प्रति साल।<br>• Part-time M.Tech / PhD / D.Phil के लिए Head of Institution से <b>NOC</b>।<br>• course के बाद कम से कम <b>1 साल</b> सेवा करने का लिखित undertaking।<br>• चयन होने पर 2 महीने का वेतन या original documents (High School, Inter, Graduation) जमा; commitment पूरा होने पर वापस।<br>• लगातार अधिकतम 2 academic years; उससे आगे Head / Management तय करेंगे।' },
 
-  { id: 'co', for: 'FS', n: ['comp off', 'compensatory off', 'co', 'comp-off'], k: ['compoff', 'compensatory', 'holiday duty', 'sunday duty'],
+  { id: 'co', for: 'FS', n: ['comp off', 'compensatory off', 'co', 'comp-off'], k: ['compoff', 'compensatory', 'holiday duty', 'sunday duty', 'कॉम्प', 'प्रतिपूरक'],
     q: ['comp off kaise milta hai', 'holiday par kaam kiya to leave', 'comp off kitne din me lena hai', 'cl ko co me badal sakte hai'],
     a: '<b>Compensatory Off (CO):</b><br>• Holiday पर duty, या office time के बाद लगातार <b>4+ घंटे</b> काम पर।<br>• HOD पहले VC को सूचित करें और अगले दिन duty वालों की list भेजें; VC lean days में CO देते हैं।<br>• <b>3 महीने</b> के अंदर लेना है (peak teaching में VC छूट दे सकते हैं)।<br>• Teaching period में नहीं; <b>2 दिन पहले</b> HOD की स्वीकृति।<br>• CL या LWP को बाद में CO में नहीं बदल सकते; extra duty 3 दिन में approve हो; पैसे वाली extra duty पर CO नहीं।<br>• App: 📝 Apply Leave → "Comp-Off Claim" (काम वाला दिन), फिर CO लें।' },
 
@@ -59,11 +59,11 @@ export const RULES_KB = [
     q: ['maternity leave kitni milti hai', 'maternity leave ki sharten', 'maternity leave kitni baar'],
     a: '<b>Maternity Leave (महिला Faculty):</b><br>• UU में कम से कम <b>1 साल</b> सेवा।<br>• <b>30 दिन</b> maternity + <b>30 दिन LWP</b> (कुल 60)।<br>• 60 दिन में join करने पर सेवा जारी।<br>• उस semester में कम से कम <b>45 दिन</b> teaching।<br>• पूरी सेवा में अधिकतम <b>2 बार</b>।<br>• बाद में कम से कम 3 साल सेवा, नहीं तो उस अवधि का वेतन लौटाना।' },
 
-  { id: 'short', n: ['short leave', 'sl', 'अल्प अवकाश'], k: ['short', '1 hour', '2 hour', 'ghanta'],
+  { id: 'short', n: ['short leave', 'sl', 'अल्प अवकाश'], k: ['short', '1 hour', '2 hour', 'ghanta', 'शॉर्ट', 'अल्प'],
     q: ['short leave kitni baar', 'short leave ke niyam', 'teesri short leave par kya hota hai', 'short leave kaise apply kare'],
     a: '<b>Short Leave:</b> (एक चुनें) दिन में 1 घंटे तक — महीने में अधिकतम <b>2 बार</b>, या 2 घंटे तक — महीने में <b>1 बार</b>।<br>• Lunch hour के साथ नहीं जोड़ सकते।<br>• महीने में 2 से ज़्यादा short leave = <b>½ CL</b>।<br>• छूटी class cover करनी होगी, नहीं तो short leave approve नहीं।<br>• Biometric punch (आना-जाना) ज़रूरी।' },
 
-  { id: 'timing', n: ['timing', 'office time', 'late', 'samay'], k: ['late', 'der', 'देर', 'time', '8:30', '4:30', 'punch', 'biometric'],
+  { id: 'timing', n: ['timing', 'office time', 'late', 'samay'], k: ['late', 'der', 'देर', 'time', '8:30', '4:30', 'punch', 'biometric', 'लेट', 'समय'],
     q: ['office timing kya hai', 'late kab mana jata hai', '9:30 ke baad aane par kya hota hai', 'jaldi jane par kya hota hai'],
     a: '<b>Timing (Ordinance):</b><br>आना: 8:30 तक = on time · 8:30–8:45 = present पर late (HOD/Head monitor) · 8:45–9:30 = short leave · 9:30 के बाद = <b>½ CL</b><br>जाना: 4:30 या बाद = ठीक · 3:30–4:30 = short leave · 3:30 से पहले = <b>½ CL</b><br>Biometric punch ज़रूरी; Head timings बदल सकते हैं।' },
 
@@ -91,7 +91,7 @@ export const RULES_KB = [
     q: ['ek hi punch laga to kya hoga', 'entry ya exit punch bhool gaya', 'single punch ki request kaise kare', 'chhooti leave kaise bhare', 'hod missed leave request kaise bheje'],
     a: '<b>Single punch (सिर्फ़ entry या सिर्फ़ exit):</b> अपने-आप CL <b>नहीं</b> कटती — फ़ैसला Dean का।<br>• आप: Dashboard पर "Explain to HOD" → कारण लिखें → HOD support / not support करके Dean को भेजते हैं।<br>• HOD भी सीधे कारण के साथ Dean को भेज सकते हैं।<br>• Dean: <b>Accept</b> = कोई CL नहीं; <b>Reject</b> = CL कटती है। बिना कारण वाले दिनों पर Dean सीधे CL बना सकते हैं।<br>हर step पर आपको, HOD को और Dean को notification।<br><b>छूटी leave (न punch, न leave):</b> HR / HOD / Dean notify करते हैं → "अभी भरें" link (7 दिन) → HOD → Dean।' },
 
-  { id: 'process', n: ['leave process', 'poora process', 'leave kaise apply', 'steps'], k: ['process', 'steps', 'step', 'tarika', 'प्रक्रिया', 'chalaye', 'chalana'],
+  { id: 'process', n: ['leave process', 'poora process', 'leave kaise apply', 'steps'], k: ['process', 'steps', 'step', 'tarika', 'प्रक्रिया', 'chalaye', 'chalana', 'आवेदन', 'तरीका'],
     q: ['leave ka poora process kya hai', 'leave kaise apply kare step by step', 'apply ke baad kya hota hai', 'meri leave kahan tak pahunchi', 'app kaise chalaye'],
     a: '<b>Leave का पूरा process (app में):</b><br>1️⃣ 📝 <b>Apply Leave</b> → type, dates, reason → Submit (उसी दिन या पहले)। आपको "submitted" notification।<br>2️⃣ <b>HOD</b> approve/reject करते हैं → आपको notification; approve हुई तो <b>Dean</b> के पास।<br>3️⃣ <b>Dean</b> final decision → आपको और HOD को notification; quota में दिन कटते हैं (reject पर वापस)।<br>4️⃣ 📄 <b>My Leaves</b> में status; pending हो तो Cancel; approved हो तो Print form।<br>• जिस department में HOD नहीं, वहाँ leave सीधे Dean को।<br>• HOD / Dean / VC की अपनी leave ऊपर की authority को जाती है।' },
 
