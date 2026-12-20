@@ -44,7 +44,7 @@ async function settings() {
 }
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-const isAdmin = () => role === 'dean' || role === 'admin'
+const isAdmin = () => role === 'dean' || role === 'admin' || role === 'vc' // Dean & VC: full authority
 const seesOthers = () => isAdmin() || role === 'hod' || role === 'vc' || role === 'hr'
 const MONTHS = [['jan', 'जनवरी'], ['feb', 'फरवरी'], ['mar', 'मार्च'], ['apr', 'अप्रैल'], ['may', 'मई'], ['jun', 'जून'], ['jul', 'जुलाई'], ['aug', 'अगस्त'], ['sep', 'सितंबर'], ['oct', 'अक्टूबर'], ['nov', 'नवंबर'], ['dec', 'दिसंबर']]
 
@@ -225,7 +225,7 @@ function suggest(text, n) {
 function related(e, n) {
   return BANK.filter((b) => b.id === e.id).slice(0, n).map((b) => b.q)
 }
-const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC', hr: 'HR', hod: 'HOD', employee: 'Faculty / Staff' }
+const ROLE_NAME = { dean: 'Dean (Admin)', admin: 'Admin', vc: 'VC (full authority)', hr: 'HR', hod: 'HOD', employee: 'Faculty / Staff' }
 function allowed(e) {
   if (!e.r) return true
   if (e.r === 'A') return isAdmin()
