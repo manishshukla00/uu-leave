@@ -42,7 +42,7 @@ self.addEventListener('fetch', function (event) {
   const hashed = /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(url.pathname)
   if (!hashed && /\.(js|css|webmanifest)$/.test(url.pathname)) {
     event.respondWith(
-      fetch(request).then(function (response) {
+      fetch(request, { cache: 'no-cache' }).then(function (response) {
         if (response.ok) {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy))

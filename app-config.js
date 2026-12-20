@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
 })
 
 // UU Leave Assistant (chat button, bottom-right): see assistant.js
-;(function () { var s = document.createElement('script'); s.type = 'module'; s.src = './assistant.js'; document.body.appendChild(s) })()
+;(function () { var s = document.createElement('script'); s.type = 'module'; s.src = './assistant.js?v=' + Math.floor(Date.now() / 600000) /* new copy every 10 min (no stale cache) */; document.body.appendChild(s) })()
 
 // Login page: keep ID/password boxes blank (stop browser autofill of saved name/email)
 ;(function () {

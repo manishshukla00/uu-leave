@@ -6,14 +6,11 @@
 // The database rules (Supabase) also block other people's data.
 // ==========================================================
 import { createClient } from '@supabase/supabase-js'
-import * as RULES from './rules.js'
-import { RULES_KB, questionBank } from './assistant-kb.js' // leave rules (Ordinance 2026) + question bank
-// find the helpers inside rules.js by their name / shape (the build shortens export names)
-const pickFn = (name) => Object.values(RULES).find((v) => typeof v === 'function' && v.name === name)
-const pickObj = (test) => Object.values(RULES).find((v) => v && typeof v === 'object' && test(v))
-const computeBalances = pickFn('computeBalances')
-const DEFAULTS = pickObj((v) => v.quotas && v.timing)
-const TYPES = pickObj((v) => v.CL && v.CL.name)
+// leave rules come from the main app (src/main.jsx puts them on window.UU_RULES)
+while (!window.UU_RULES) await new Promise((r) => setTimeout(r, 200))
+const { computeBalances, DEFAULT_SETTINGS: DEFAULTS, LEAVE_TYPES: TYPES } = window.UU_RULES
+// leave rules (Ordinance 2026) + question bank — same ?v= as this file, so the browser never mixes old and new
+const { RULES_KB, questionBank } = await import('./assistant-kb.js?v=' + (new URL(import.meta.url).searchParams.get('v') || ''))
 
 const CFG = window.UU_CONFIG.supabase
 const sb = createClient(CFG.url, CFG.anonKey, { auth: { storageKey: 'uu-supabase-auth' } })
