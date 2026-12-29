@@ -29,24 +29,46 @@ export function initializeApp(config, name) {
       persistSession: main,
       autoRefreshToken: main,
       storageKey: main ? 'uu-supabase-auth' : 'uu-supabase-' + name,
+      flowType: 'pkce',          // Google login comes back with ?code=... (works with the #/ page addresses)
+      detectSessionInUrl: main,
     },
   })
+  // "Sign in with Google" button on the Login page calls this
+  if (main) {
+    window.uuGoogleLogin = function () {
+      return client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })
+    }
+  }
   return { name: name || '[DEFAULT]', client: client }
 }
 export async function deleteApp() {}
 
 // ---------------- auth ----------------
 const auths = new WeakMap()
+// Google login: the Google account gets its own id; the database links it to the
+// faculty / staff record with the same email (link_google_login) and we use THAT id.
+const linkedIds = {}
 function toUser(auth, user) {
   if (!user) return null
-  return { uid: user.id, email: user.email, _auth: auth }
+  return { uid: linkedIds[user.id] || user.id, email: user.email, _auth: auth }
+}
+async function linkLogin(client, user) {
+  if (!user || linkedIds[user.id]) return
+  const isGoogle = (user.app_metadata && user.app_metadata.provider === 'google') || (user.identities || []).some((i) => i.provider === 'google')
+  if (!isGoogle) return
+  const result = await client.rpc('link_google_login')
+  if (result.data) linkedIds[user.id] = result.data
+  // remove ?code=... from the address after Google login
+  if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + (location.hash || '#/'))
 }
 
 export function getAuth(app) {
   if (auths.has(app)) return auths.get(app)
   const auth = { app: app, currentUser: null }
-  auth._ready = app.client.auth.getSession().then(function (result) {
-    auth.currentUser = toUser(auth, result.data.session && result.data.session.user)
+  auth._ready = app.client.auth.getSession().then(async function (result) {
+    const user = result.data.session && result.data.session.user
+    try { await linkLogin(app.client, user) } catch (e) { /* not linked */ }
+    auth.currentUser = toUser(auth, user)
   })
   app.client.auth.onAuthStateChange(function (event, session) {
     auth.currentUser = toUser(auth, session && session.user)
