@@ -5,7 +5,7 @@
 //   3. Shows notifications and opens the app when one is tapped
 // Data (leaves etc.) is NEVER cached here: it always comes fresh from the server / Firebase.
 // ==========================================================
-const CACHE = 'uu-leave-v3' // change the number to clear old copies on every phone
+const CACHE = 'uu-leave-v5' // change the number to clear old copies on every phone
 
 self.addEventListener('install', function () {
   self.skipWaiting()

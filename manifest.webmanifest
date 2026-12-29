@@ -1,15 +1,17 @@
 {
-  "name": "United University — Leave Management",
+  "name": "UU Leave – United University",
   "short_name": "UU Leave",
-  "description": "Employee leave management of United University, Prayagraj",
+  "description": "Faculty and staff leave management, United University, Prayagraj",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1e1b4b",
+  "background_color": "#ffffff",
   "theme_color": "#1e1b4b",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
