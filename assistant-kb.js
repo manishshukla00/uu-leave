@@ -16,7 +16,7 @@
 
 export const RULES_KB = [
   { id: 'general', n: ['leave rule', 'leave policy', 'ordinance'], k: ['adhikar', 'right', 'discretion', 'niyam', 'नियम'],
-    q: ['leave ke general niyam kya hai', 'kya leave mera adhikar hai', 'leave kaun sanction karta hai'],
+    q: ['leave ke general niyam kya hai', 'kya leave mera adhikar hai', 'leave kaun approval karta hai'],
     a: '<b>सामान्य नियम (Ordinance 2026, Service Ordinance 2):</b> leave VC या उनके nominee के विवेक (discretion) पर, काम की ज़रूरत देखकर दी जाती है — इसे अधिकार (right) के रूप में claim नहीं कर सकते। University और students के काम को प्राथमिकता देनी है। Holidays: Academic Calendar के अनुसार।' },
 
   { id: 'cl', for: 'FS', n: ['cl', 'casual leave', 'आकस्मिक अवकाश'], k: ['casual', 'आकस्मिक', 'सीएल', 'कैजुअल'],
